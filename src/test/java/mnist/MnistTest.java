@@ -74,4 +74,14 @@ class MnistTest {
     private DataOutputStream create(String name) throws IOException {
         return new DataOutputStream(new GZIPOutputStream(Files.newOutputStream(folder.resolve(name))));
     }
+
+    @Test
+    void distortChangesTheImagesButNotTheLabels() throws IOException {
+        Dataset data = MnistData.loadTrain(folder);
+        Dataset distorted = Distort.apply(data, 1);
+        assertTrue(np.arrayEqual(data.y, distorted.y));
+        assertArrayEquals(data.x.shape(), distorted.x.shape());
+        assertTrue(np.arrayEqual(distorted.x, Distort.apply(data, 1).x));
+        assertTrue(!np.arrayEqual(data.x, distorted.x));
+    }
 }

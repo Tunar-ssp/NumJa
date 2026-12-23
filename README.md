@@ -1,12 +1,12 @@
 <img src="docs/images/banner.png" alt="NumJa, with three MNIST digits printed as arrays of numbers">
 
-I made the first version of NumJa for my OOP class, to learn Java better. Then I rebuilt it to work much more like the real NumPy. Now it has N-dimensional arrays, broadcasting, slicing with views, linear algebra and `.npy` files. On top of it there is a small neural network library, CoreJa, that reads handwritten digits with **98.01%** accuracy.
+I made the first version of NumJa for my OOP class, to learn Java better. Then I rebuilt it to work much more like the real NumPy. Now it has N-dimensional arrays, broadcasting, slicing with views, linear algebra and `.npy` files. On top of it there is a small neural network library, CoreJa, that reads handwritten digits with **99.09%** accuracy.
 
 It uses only the Java standard library. JUnit is there just for the tests.
 
 <img src="docs/images/demo.gif" alt="Drawing digits on the demo page while the network predicts them">
 
-**[Try it here](https://tunar-ssp.github.io/NumJaMl/)** and draw a digit yourself. The network is trained in Java, saved as `.npy`, and the browser loads the same files. You see the drawing, the 28x28 input, the 256 hidden neurons and the answer.
+**[Try it here](https://tunar-ssp.github.io/NumJaMl/)** and draw a digit yourself. The network is trained in Java, saved as `.npy`, and the browser loads the same files. You see the drawing, the 28x28 input, the 512 hidden neurons and the answer.
 
 ## Same thing in NumPy and NumJa
 
@@ -73,10 +73,10 @@ These four arrays are the same memory. Change one and the others change too. Bro
 
 ```java
 CoreJa model = new CoreJa(new Sequential(
-    new Dense(784, 256),
+    new Dense(784, 512),
     new ReLU(),
-    new Dropout(0.2),
-    Dense.xavier(256, 10)));
+    new Dropout(0.1),
+    Dense.xavier(512, 10)));
 
 model.trainEpoch(training, 128, new Adam(0.002));
 ```
@@ -87,9 +87,11 @@ There is also Sigmoid, Tanh, Softmax, BatchNorm and SGD with momentum. Each laye
 
 Each square is the weights of one neuron. They start as random noise and turn into detectors for small strokes. A few stay noise.
 
-Training takes about a minute and a half on 2 CPU cores. The network has never seen the 10,000 test images, and it gets 9,801 of them right. Here are all 199 mistakes, with the correct digit in gray and the network's answer in orange:
+Every epoch the digits are bent, rotated and stretched a little ([Distort.java](examples/mnist/Distort.java)), so the network can also read handwriting that is different from MNIST.
 
-<img src="docs/images/mistakes.png" alt="All 199 test digits that the network got wrong">
+Training takes about 7 minutes on 2 CPU cores. The network has never seen the 10,000 test images, and it gets 9,909 of them right. Here are all 91 mistakes, with the correct digit in gray and the network's answer in orange:
+
+<img src="docs/images/mistakes.png" alt="All 91 test digits that the network got wrong">
 
 ## Speed
 
@@ -103,7 +105,7 @@ Measured on a 2-core Intel Xeon at 2.10 GHz, Java 21, NumPy 2.5.3, both using 2 
 
 ## Tests
 
-<img src="docs/images/tests.png" alt="2,248 tests as small squares, grouped by what they check">
+<img src="docs/images/tests.png" alt="2,249 tests as small squares, grouped by what they check">
 
 One square is one test. Most of them were first calculated by real NumPy, and NumJa has to give the same answer. If NumPy raises an error, NumJa has to raise one too.
 
@@ -128,4 +130,4 @@ On Windows use `gradlew.bat`. For the demo page run `python -m http.server -d do
 - No `a += b`. Every operation creates a new array.
 - `sum` and the others take only one axis, not `(0, 1)`.
 - No complex numbers, `einsum`, `svd` or `eig`.
-- The network has only Dense layers, no convolutions. It knows one digit in the middle, not a whole number.
+- The network has only Dense layers, no convolutions. Unusual handwriting can still fool it, for example a 9 with a long flat tail.

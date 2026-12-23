@@ -12,14 +12,14 @@ main { max-width: 1080px; margin: auto; }
 h1 { font-size: 30px; line-height: 1.2; }
 p { color: #50565c; max-width: 640px; margin-top: 6px; }
 a { color: #1d5fa8; }
-.steps { display: grid; grid-template-columns: 300px 168px 208px 1fr; gap: 36px; margin-top: 30px; align-items: start; }
+.steps { display: grid; grid-template-columns: 300px 168px 150px 1fr; gap: 36px; margin-top: 30px; align-items: start; }
 h2 { font-size: 15px; }
 h2 + small { display: block; color: #6a7076; font-size: 13px; margin-bottom: 10px; }
 canvas { display: block; background: #111; }
 #draw { width: 300px; height: 300px; cursor: crosshair; touch-action: none; }
 #seen, #hidden { image-rendering: pixelated; }
 #seen { width: 168px; height: 168px; }
-#hidden { width: 208px; height: 208px; }
+#hidden { width: 150px; height: 300px; }
 button { font: inherit; margin-top: 12px; padding: 7px 18px; border: 1px solid #1b1d1f; background: #fff; cursor: pointer; }
 button:hover { background: #1b1d1f; color: #fff; }
 .row { display: grid; grid-template-columns: 18px 1fr 52px; gap: 10px; align-items: center; height: 27px; font-size: 15px; color: #6a7076; }
@@ -49,8 +49,8 @@ button:hover { background: #1b1d1f; color: #fff; }
             <canvas id="seen" width="28" height="28"></canvas>
         </section>
         <section>
-            <h2>Hidden layer</h2><small>256 neurons, brighter = stronger</small>
-            <canvas id="hidden" width="16" height="16"></canvas>
+            <h2>Hidden layer</h2><small>512 neurons</small>
+            <canvas id="hidden" width="16" height="32"></canvas>
         </section>
         <section>
             <h2>Output</h2><small>probability of each digit</small>
@@ -124,8 +124,8 @@ function toMnist() {
         for (let x = left; x <= right; x++) {
             const v = pixels[(y * SIZE + x) * 4];
             if (v < INK) continue;
-            const col = Math.floor((x - sumX / sum) * scale + 14);
-            const row = Math.floor((y - sumY / sum) * scale + 14);
+            const col = Math.floor((x - sumX / sum) * scale + 14.5);
+            const row = Math.floor((y - sumY / sum) * scale + 14.5);
             if (col < 0 || col > 27 || row < 0 || row > 27) continue;
             input[row * 28 + col] += v / 255 * scale * scale;
         }
@@ -146,7 +146,7 @@ function paint(id, values, max) {
 function update() {
     if (!b2) return;
     const input = toMnist();
-    const result = input ? forward(input) : { hidden: new Float32Array(256), output: Array(10).fill(0) };
+    const result = input ? forward(input) : { hidden: new Float32Array(512), output: Array(10).fill(0) };
     paint('seen', input || new Float32Array(784), 1);
     paint('hidden', result.hidden, Math.max(...result.hidden, 1));
     const best = Math.max(...result.output);

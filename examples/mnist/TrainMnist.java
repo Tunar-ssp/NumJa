@@ -18,16 +18,16 @@ public class TrainMnist {
 
     static CoreJa newModel() {
         return new CoreJa(new Sequential(
-            new Dense(MnistData.PIXELS, 256),
+            new Dense(MnistData.PIXELS, 512),
             new ReLU(),
-            new Dropout(0.2),
-            Dense.xavier(256, MnistData.CLASSES)));
+            new Dropout(0.1),
+            Dense.xavier(512, MnistData.CLASSES)));
     }
 
     public static void main(String[] args) throws IOException {
-        int epochs = 15;
+        int epochs = 30;
         int batchSize = 128;
-        double learningRateDecay = 0.8;
+        double learningRateDecay = 0.9;
         np.random.seed(42);
 
         //5000 images for validation, test set is not used here
@@ -41,7 +41,7 @@ public class TrainMnist {
         long start = System.nanoTime();
         for (int epoch = 1; epoch <= epochs; epoch++) {
             long epochStart = System.nanoTime();
-            double loss = model.trainEpoch(training, batchSize, optimizer);
+            double loss = model.trainEpoch(Distort.apply(training, epoch), batchSize, optimizer);
             double seconds = (System.nanoTime() - epochStart) / 1e9;
             System.out.printf("Epoch %2d | loss %.4f | validation accuracy %.2f%% | %.1f s%n",
                 epoch, loss, model.accuracy(validation) * 100, seconds);
