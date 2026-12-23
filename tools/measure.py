@@ -9,6 +9,7 @@ import os
 import platform
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 
 import numpy as np
 
@@ -79,6 +80,25 @@ def benchmark():
     return lines
 
 
+def tests():
+    gradle("cleanTest", "cleanVectorTest", "test", "vectorTest")
+    lines = ["## Tests", ""]
+    for task, title in [("test", "Plain Java"), ("vectorTest", "With the Vector API")]:
+        total = failed = 0
+        folder = path("build", "test-results", task)
+        for name in os.listdir(folder):
+            if name.endswith(".xml"):
+                suite = ET.parse(os.path.join(folder, name)).getroot()
+                total += int(suite.get("tests"))
+                failed += int(suite.get("failures")) + int(suite.get("errors"))
+        lines.append(f"- {title}: {total} tests, {failed} failed")
+    return lines
+
+
+def training():
+    return ["## MNIST", "", "```", gradle("trainMnist").strip(), "```", "", "```", gradle("evaluateMnist").strip(), "```"]
+
+
 def cpu_name():
     try:
         with open("/proc/cpuinfo") as f:
@@ -96,6 +116,8 @@ def machine():
 
 if __name__ == "__main__":
     report = machine()
+    if sys.argv[1:] != ["benchmark"]:
+        report += [""] + tests() + [""] + training()
     report += [""] + benchmark()
     os.makedirs(path("build"), exist_ok=True)
     with open(path("build", "results.md"), "w", encoding="utf-8") as f:
