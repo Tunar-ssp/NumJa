@@ -6,7 +6,6 @@ import numja.exceptions.InvalidShapeException;
 import numja.exceptions.OutOfBoundsException;
 import numja.exceptions.ReshapeException;
 
-// Small calculations on shapes and strides.
 final class Shapes {
     private Shapes() {}
 
@@ -22,8 +21,7 @@ final class Shapes {
         return (int) size;
     }
 
-    // How far to jump in the flat array to move by 1 along each axis.
-    // Shape (2,3,4) has strides (12,4,1): the last axis is packed together.
+    //Shape (2,3,4) -> strides (12,4,1)
     static int[] strides(int[] shape) {
         int[] strides = new int[shape.length];
         int step = 1;
@@ -34,13 +32,11 @@ final class Shapes {
         return strides;
     }
 
-    // Printed like a Python tuple: (2,3) or (4,) or ()
     static String format(int[] shape) {
         if (shape.length == 1) return "(" + shape[0] + ",)";
         return Arrays.stream(shape).mapToObj(String::valueOf).collect(Collectors.joining(",", "(", ")"));
     }
 
-    // Turns a negative axis into a normal one and checks it: -1 is the last axis.
     static int axis(int axis, int ndim) {
         if (axis < -ndim || axis >= ndim) {
             throw new OutOfBoundsException("axis " + axis + " is out of bounds for array of dimension " + ndim);
@@ -55,8 +51,7 @@ final class Shapes {
         return index < 0 ? index + length : index;
     }
 
-    // The broadcasting rule: line the shapes up from the right. Two sizes fit
-    // when they are equal or when one of them is 1. Missing axes count as 1.
+    //Broadcasting: compare shapes from the right, sizes must be equal or one of them 1
     static int[] broadcast(int[] a, int[] b) {
         int ndim = Math.max(a.length, b.length);
         int[] result = new int[ndim];
@@ -72,8 +67,7 @@ final class Shapes {
         return result;
     }
 
-    // Strides that make an array look like a bigger shape without copying it.
-    // Stride 0 along an axis reads the same value again and again.
+    //Stride 0 means: read the same value again and again. No copy needed
     static int[] broadcastStrides(int[] shape, int[] strides, int[] target) {
         int extra = target.length - shape.length;
         boolean fits = extra >= 0;
@@ -92,7 +86,6 @@ final class Shapes {
         return result;
     }
 
-    // Calculates a size given as -1 (NumPy accepts any negative number) and checks that the number of elements stays the same.
     static int[] resolveReshape(int size, int[] requested) {
         int[] shape = requested.clone();
         int unknown = -1;
@@ -117,13 +110,11 @@ final class Shapes {
         return shape;
     }
 
-    // Finds strides that show the same data with a new shape, or null if a copy is needed.
-    // It matches groups of old axes with groups of new axes that hold the same number of elements,
-    // for example (6,4) -> (2,3,4) matches 6 with 2*3, and 4 with 4.
+    //Returns null if this reshape is not possible without a copy
+    //(6,4) -> (2,3,4): 6 is matched with 2*3 and 4 with 4
     static int[] reshapeStrides(int[] shape, int[] strides, int[] newShape) {
         if (size(shape) == 0) return strides(newShape);
 
-        // Axes of size 1 never move, so they do not matter.
         int[] keep = java.util.stream.IntStream.range(0, shape.length).filter(i -> shape[i] != 1).toArray();
         int[] oldShape = Arrays.stream(keep).map(i -> shape[i]).toArray();
         int[] oldStrides = Arrays.stream(keep).map(i -> strides[i]).toArray();
@@ -140,7 +131,6 @@ final class Shapes {
                 if (newCount < oldCount) newCount *= newShape[newEnd++];
                 else oldCount *= oldShape[oldEnd++];
             }
-            // The old axes of the group must be packed together, or no single stride can walk over them.
             for (int i = oldStart; i < oldEnd - 1; i++) {
                 if (oldStrides[i] != oldShape[i + 1] * oldStrides[i + 1]) return null;
             }

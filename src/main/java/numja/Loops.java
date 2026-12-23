@@ -1,16 +1,12 @@
 package numja;
 
-// Walks over one or more arrays of the same shape at the same time.
 final class Loops {
     private Loops() {}
 
-    // positions[k] is where the current row starts in the flat data of array k.
     interface RowAction {
         void run(int[] positions);
     }
 
-    // Calls the action once per row (a row is the last axis). The action loops over the row itself,
-    // so the busy inner loop stays simple and fast.
     static void forEachRow(int[] shape, RowAction action, ndarray... arrays) {
         if (Shapes.size(shape) == 0) return;
 
@@ -19,7 +15,7 @@ final class Loops {
             positions[k] = arrays[k].offset;
         }
 
-        // Counts like a car's mileage counter: when one axis is full, reset it and move the axis before it.
+        //Works like a car's mileage counter
         int[] counter = new int[shape.length];
         while (true) {
             action.run(positions);
@@ -46,7 +42,6 @@ final class Loops {
         return shape.length == 0 ? 1 : shape[shape.length - 1];
     }
 
-    // The stride inside a row.
     static int rowStep(ndarray a) {
         return a.strides.length == 0 ? 0 : a.strides[a.strides.length - 1];
     }

@@ -3,7 +3,6 @@ package numja;
 import java.util.Arrays;
 import numja.exceptions.DimensionMismatchException;
 
-// Matrix multiplication with NumPy's rules for 1-dimensional and stacked arrays.
 final class Matmul {
     static final MatmulKernel KERNEL = MatmulKernel.load();
 
@@ -13,7 +12,7 @@ final class Matmul {
         if (a.ndim() == 0 || b.ndim() == 0) {
             throw new DimensionMismatchException("matmul(): arrays need at least 1 dimension, use multiply for numbers");
         }
-        // A 1-dimensional array becomes a row on the left or a column on the right.
+        //1D array: row on the left side, column on the right side
         ndarray x = a.ndim() == 1 ? a.reshape(1, a.shape[0]) : a;
         ndarray y = b.ndim() == 1 ? b.reshape(b.shape[0], 1) : b;
         int n = x.ndim();
@@ -28,9 +27,7 @@ final class Matmul {
         int columns = y.shape[m - 1];
         DType type = DType.promote(a.dtype(), b.dtype());
 
-        // The axes before the last two are a stack of matrices, and they broadcast.
         int[] stack = Shapes.broadcast(Arrays.copyOf(x.shape, n - 2), Arrays.copyOf(y.shape, m - 2));
-        // copy() makes the values of each matrix packed, which the kernel needs.
         ndarray left = packed(x.cast(workType(type)).broadcastTo(append(stack, rows, inner)));
         ndarray right = packed(y.cast(workType(type)).broadcastTo(append(stack, inner, columns)));
         ndarray out = new ndarray(workType(type), append(stack, rows, columns));

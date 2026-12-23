@@ -8,7 +8,6 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
-// Slices, masks, results along an axis, joining, sorting, linear algebra: compared with real NumPy.
 class ArraysSyntaxTest {
     private final Map<String, Expected.Operation> operations = new HashMap<>();
 
@@ -28,7 +27,6 @@ class ArraysSyntaxTest {
         operations.put(name, (a, o) -> f.apply(a[0], Integer.parseInt(o[0])));
     }
 
-    // "sum|a" uses the whole array and "sum|a|1" uses axis 1.
     private void reduction(String name, UnaryOperator<ndarray> all, AxisOperation f, AxisOperation keepdims) {
         operations.put(name, (a, o) -> o.length == 0 ? all.apply(a[0]) : f.apply(a[0], Integer.parseInt(o[0])));
         axis(name + "_keepdims", keepdims);

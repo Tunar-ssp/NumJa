@@ -18,9 +18,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 
-// Replays the cases that tools/make_expected.py calculated with real NumPy.
+//Cases and answers come from real NumPy (tools/make_expected.py)
 public final class Expected {
-    // arrays: the inputs of the case.   options: the other parts of its name, such as "1:3, :".
     public interface Operation {
         ndarray run(ndarray[] arrays, String[] options);
     }
@@ -42,7 +41,6 @@ public final class Expected {
         }
     }
 
-    // One JUnit test per case in the file.
     public static Stream<DynamicTest> tests(String file, Map<String, Operation> operations) {
         List<Line> lines = read(file);
         Map<String, ndarray> inputs = new HashMap<>();
@@ -64,7 +62,6 @@ public final class Expected {
 
         if (line.dtype.equals("error")) {
             RuntimeException e = assertThrows(RuntimeException.class, () -> operation.run(arrays, options));
-            // A clear message of our own, not a crash inside Java.
             assertTrue(e instanceof numja.exceptions.NumJaException || e.getClass() == IllegalArgumentException.class,
                 "unclear error: " + e);
             return;
@@ -84,7 +81,6 @@ public final class Expected {
             assertArrayEquals((long[]) expected.astype(np.int64).data, (long[]) actual.astype(np.int64).data);
             return;
         }
-        // Allows only rounding differences.
         double tolerance = expected.dtype() == np.float32 ? 1e-6 : 1e-12;
         double[] e = expected.toDoubleArray();
         double[] a = actual.toDoubleArray();

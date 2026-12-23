@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NumJa: draw a digit</title>
+<link rel="icon" href="data:,">
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { font: 16px/1.5 Arial, Helvetica, sans-serif; color: #1b1d1f; background: #fff; padding: 36px 24px; }
+main { max-width: 1080px; margin: auto; }
+h1 { font-size: 30px; line-height: 1.2; }
+p { color: #50565c; max-width: 640px; margin-top: 6px; }
+a { color: #1d5fa8; }
+.steps { display: grid; grid-template-columns: 300px 168px 208px 1fr; gap: 36px; margin-top: 30px; align-items: start; }
+h2 { font-size: 15px; }
+h2 + small { display: block; color: #6a7076; font-size: 13px; margin-bottom: 10px; }
+canvas { display: block; background: #111; }
+#draw { width: 300px; height: 300px; cursor: crosshair; touch-action: none; }
+#seen, #hidden { image-rendering: pixelated; }
+#seen { width: 168px; height: 168px; }
+#hidden { width: 208px; height: 208px; }
+button { font: inherit; margin-top: 12px; padding: 7px 18px; border: 1px solid #1b1d1f; background: #fff; cursor: pointer; }
+button:hover { background: #1b1d1f; color: #fff; }
+.row { display: grid; grid-template-columns: 18px 1fr 52px; gap: 10px; align-items: center; height: 27px; font-size: 15px; color: #6a7076; }
+.row i { display: block; height: 14px; width: 0; background: #b9c0c7; }
+.row span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.row.best { color: #1b1d1f; font-weight: bold; }
+.row.best i { background: #1d5fa8; }
+#note { min-height: 24px; margin-top: 18px; }
+@media (max-width: 960px) { .steps { grid-template-columns: 300px 1fr; } }
+@media (max-width: 600px) { .steps { grid-template-columns: 1fr; gap: 26px; } }
+</style>
+</head>
+<body>
+<main>
+    <h1>Draw a digit</h1>
+    <p>The network was trained in Java with <a href="https://github.com/Tunar-ssp/NumJaMl">NumJa</a>.
+       This page only loads its weights and does the same multiplications in your browser.</p>
+
+    <div class="steps">
+        <section>
+            <h2>Draw here</h2><small>mouse or finger</small>
+            <canvas id="draw" width="300" height="300"></canvas>
+            <button id="clear">Clear</button>
+        </section>
+        <section>
+            <h2>Input</h2><small>28 x 28 pixels</small>
+            <canvas id="seen" width="28" height="28"></canvas>
+        </section>
+        <section>
+            <h2>Hidden layer</h2><small>256 neurons, brighter = stronger</small>
+            <canvas id="hidden" width="16" height="16"></canvas>
+        </section>
+        <section>
+            <h2>Output</h2><small>probability of each digit</small>
+            <div id="output"></div>
+        </section>
+    </div>
+    <p id="note">Loading weights...</p>
+</main>
+
+<script>
+const draw = document.getElementById('draw');
+const ctx = draw.getContext('2d', { willReadFrequently: true });
+const note = document.getElementById('note');
+const SIZE = draw.width;
+let W1, b1, W2, b2;
+
+document.getElementById('output').innerHTML = Array.from({ length: 10 }, (_, i) =>
+    `<div class="row"><span>${i}</span><i></i><span></span></div>`).join('');
+const rows = document.querySelectorAll('.row');
+
+//Weights are saved by np.save in Java. .npy = small header + raw float32 numbers
+async function loadNpy(name) {
+    const response = await fetch('weights/' + name + '.npy');
+    if (!response.ok) throw new Error(name + '.npy: ' + response.status);
+    const buffer = await response.arrayBuffer();
+    const headerLength = new DataView(buffer).getUint16(8, true);
+    return new Float32Array(buffer, 10 + headerLength);
+}
+
+//input . W + b
+function dense(input, W, b) {
+    const out = Float32Array.from(b);
+    for (let i = 0; i < input.length; i++) {
+        if (input[i] === 0) continue;
+        for (let j = 0; j < out.length; j++) out[j] += input[i] * W[i * out.length + j];
+    }
+    return out;
+}
+
+function softmax(z) {
+    const max = Math.max(...z);
+    const e = Array.from(z, v => Math.exp(v - max));
+    const sum = e.reduce((a, b) => a + b);
+    return e.map(v => v / sum);
+}
+
+function forward(input) {
+    const hidden = dense(input, W1, b1).map(v => Math.max(0, v));
+    return { hidden, output: softmax(dense(hidden, W2, b2)) };
+}
+
+//Same preparation as MNIST: digit fits in 20x20 and its center of mass is in the middle of 28x28
+function toMnist() {
+    const pixels = ctx.getImageData(0, 0, SIZE, SIZE).data;
+    let left = SIZE, right = -1, top = SIZE, bottom = -1, sum = 0, sumX = 0, sumY = 0;
+    for (let y = 0; y < SIZE; y++) {
+        for (let x = 0; x < SIZE; x++) {
+            const v = pixels[(y * SIZE + x) * 4];
+            if (v === 0) continue;
+            left = Math.min(left, x); right = Math.max(right, x);
+            top = Math.min(top, y); bottom = Math.max(bottom, y);
+            sum += v; sumX += v * x; sumY += v * y;
+        }
+    }
+    if (sum === 0) return null;
+
+    const scale = 20 / Math.max(right - left + 1, bottom - top + 1);
+    const input = new Float32Array(784);
+    for (let y = top; y <= bottom; y++) {
+        for (let x = left; x <= right; x++) {
+            const col = Math.floor((x - sumX / sum) * scale + 14);
+            const row = Math.floor((y - sumY / sum) * scale + 14);
+            if (col < 0 || col > 27 || row < 0 || row > 27) continue;
+            input[row * 28 + col] += pixels[(y * SIZE + x) * 4] / 255 * scale * scale;
+        }
+    }
+    return input.map(v => Math.min(1, v));
+}
+
+function paint(id, values, max) {
+    const c = document.getElementById(id).getContext('2d');
+    const image = c.createImageData(c.canvas.width, c.canvas.height);
+    values.forEach((v, i) => {
+        image.data.fill(v / max * 255, i * 4, i * 4 + 3);
+        image.data[i * 4 + 3] = 255;
+    });
+    c.putImageData(image, 0, 0);
+}
+
+function update() {
+    if (!b2) return;
+    const input = toMnist();
+    const result = input ? forward(input) : { hidden: new Float32Array(256), output: Array(10).fill(0) };
+    paint('seen', input || new Float32Array(784), 1);
+    paint('hidden', result.hidden, Math.max(...result.hidden, 1));
+    const best = Math.max(...result.output);
+    result.output.forEach((p, i) => {
+        rows[i].classList.toggle('best', best > 0 && p === best);
+        rows[i].children[1].style.width = p * 100 + '%';
+        rows[i].children[2].textContent = input ? (p * 100).toFixed(1) + '%' : '';
+    });
+    note.textContent = input ? '' : 'Draw one digit, big and in the middle.';
+}
+
+function clear() {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, SIZE, SIZE);
+    update();
+}
+
+let last = null;
+function point(e) {
+    const r = draw.getBoundingClientRect();
+    return [(e.clientX - r.left) * SIZE / r.width, (e.clientY - r.top) * SIZE / r.height];
+}
+function line(e) {
+    const p = point(e);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 22;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(...last);
+    ctx.lineTo(...p);
+    ctx.stroke();
+    last = p;
+    update();
+}
+draw.onpointerdown = e => { draw.setPointerCapture(e.pointerId); last = point(e); line(e); };
+draw.onpointermove = e => { if (last) line(e); };
+draw.onpointerup = draw.onpointercancel = () => last = null;
+document.getElementById('clear').onclick = clear;
+
+Promise.all(['W1', 'b1', 'W2', 'b2'].map(loadNpy)).then(loaded => {
+    [W1, b1, W2, b2] = loaded;
+    clear();
+}).catch(e => note.textContent = 'Could not load the weights (' + e.message + ')');
+</script>
+</body>
+</html>

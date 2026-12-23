@@ -3,7 +3,6 @@ package numja;
 import java.util.Arrays;
 import numja.exceptions.InvalidShapeException;
 
-// Putting arrays together, cutting them apart, and sorting.
 final class Joining {
     private Joining() {}
 
@@ -39,7 +38,6 @@ final class Joining {
         return out;
     }
 
-    // Like concatenate, but along a new axis.
     static ndarray stack(ndarray[] arrays, int axis) {
         if (arrays.length == 0) throw new InvalidShapeException("need at least one array to stack");
         ndarray[] expanded = new ndarray[arrays.length];
@@ -86,7 +84,6 @@ final class Joining {
         return split(a, cuts, axis);
     }
 
-    // split(a, {2, 5}) gives a[:2], a[2:5] and a[5:]. All parts are views.
     static ndarray[] split(ndarray a, int[] cuts, int axis) {
         axis = Shapes.axis(axis, a.ndim());
         int length = a.shape[axis];
@@ -114,7 +111,7 @@ final class Joining {
             if (x.dtype().isFloat()) {
                 double[] row = new double[length];
                 for (int i = 0; i < length; i++) row[i] = x.readDouble(p[0] + i * step);
-                Arrays.sort(row); // puts NaN last, like NumPy
+                Arrays.sort(row); //puts NaN last, like NumPy
                 for (int i = 0; i < length; i++) x.writeDouble(p[0] + i * step, row[i]);
             } else {
                 long[] row = new long[length];
@@ -126,7 +123,7 @@ final class Joining {
         return result;
     }
 
-    // The indexes that would sort the array. Equal values keep their order.
+    //Equal values keep their order
     static ndarray argsort(ndarray a, int axis) {
         ndarray x = a.swapaxes(axis, -1);
         ndarray out = new ndarray(DType.int64, x.shape);
@@ -137,7 +134,7 @@ final class Joining {
             Integer[] order = new Integer[length];
             for (int i = 0; i < length; i++) order[i] = i;
             if (x.dtype().isFloat()) {
-                // "+ 0.0" turns -0.0 into 0.0, because they count as equal.
+                //-0.0 + 0.0 = 0.0
                 Arrays.sort(order, (i, j) -> Double.compare(
                     x.readDouble(start + i * step) + 0.0, x.readDouble(start + j * step) + 0.0));
             } else {
@@ -148,7 +145,6 @@ final class Joining {
         return out.swapaxes(axis, -1).copy();
     }
 
-    // The different values, sorted.
     static ndarray unique(ndarray a) {
         ndarray sorted = sort(a.flatten(), 0);
         if (sorted.size() == 0) return sorted;

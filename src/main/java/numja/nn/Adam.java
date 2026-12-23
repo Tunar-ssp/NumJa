@@ -6,10 +6,8 @@ import java.util.Map;
 import numja.ndarray;
 import numja.np;
 
-// Adam gives every weight its own step size. It keeps two moving averages:
-//   mean   = the average gradient (the direction)
-//   square = the average squared gradient (how big the gradients usually are)
-// and moves by learningRate * mean / sqrt(square).
+//mean = average gradient, square = average gradient^2
+//weight -= lr * mean / sqrt(square)
 public class Adam extends Optimizer {
     private static final double BETA1 = 0.9;
     private static final double BETA2 = 0.999;
@@ -34,14 +32,13 @@ public class Adam extends Optimizer {
         ndarray g = p.gradient;
         ndarray mean = average(means, p, g, BETA1);
         ndarray square = average(squares, p, g.mul(g), BETA2);
-        // Both averages start at 0, so they are too small in the first steps. This corrects it.
+        //They start from 0, so the first steps would be too small without this
         ndarray correctedMean = mean.div(1 - Math.pow(BETA1, steps));
         ndarray correctedSquare = square.div(1 - Math.pow(BETA2, steps));
         ndarray change = correctedMean.div(np.sqrt(correctedSquare).add(EPSILON));
         p.value = p.value.sub(change.mul(learningRate));
     }
 
-    // average = beta * average + (1 - beta) * value
     private static ndarray average(Map<Parameter, ndarray> averages, Parameter p, ndarray value, double beta) {
         ndarray result = value.mul(1 - beta);
         if (averages.containsKey(p)) result = result.add(averages.get(p).mul(beta));

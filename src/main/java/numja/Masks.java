@@ -5,7 +5,6 @@ import numja.exceptions.InvalidDTypeException;
 import numja.exceptions.InvalidShapeException;
 import numja.exceptions.OutOfBoundsException;
 
-// Indexing with arrays: a.get(mask), a.set(mask, values), a.get(indexes) and np.where.
 final class Masks {
     private Masks() {}
 
@@ -21,7 +20,6 @@ final class Masks {
 
     static void set(ndarray a, ndarray mask, ndarray values) {
         a.checkWriteable();
-        // copy() packs the values in the same order in which the selected places are visited.
         ndarray source = values.broadcastTo(selectedShape(a, mask)).copy();
         int[] next = {0};
         forEachSelected(a, mask, position -> copyValue(source, next[0]++, a, position));
@@ -31,7 +29,6 @@ final class Masks {
         void run(int position);
     }
 
-    // The mask can have fewer axes than the array. Then it selects whole rows (or bigger blocks).
     private static int[] selectedShape(ndarray a, ndarray mask) {
         if (mask.dtype() != DType.bool) {
             throw new InvalidDTypeException("a mask must be a bool array, but it is " + mask.dtype());
@@ -48,7 +45,7 @@ final class Masks {
     }
 
     private static void forEachSelected(ndarray a, ndarray mask, PositionAction action) {
-        // Give the mask the same shape as the array: (2,) becomes (2,1,1) and then (2,3,4).
+        //(2,) -> (2,1,1) -> (2,3,4)
         int[] ones = Arrays.copyOf(mask.shape, a.ndim());
         Arrays.fill(ones, mask.ndim(), a.ndim(), 1);
         ndarray full = mask.reshape(ones).broadcastTo(a.shape);
@@ -68,7 +65,6 @@ final class Masks {
         else to.writeLong(toPosition, from.readLong(fromPosition));
     }
 
-    // a.get(np.array(2, 0, 0)): rows 2, 0 and 0.
     private static ndarray take(ndarray a, ndarray indexes) {
         if (a.ndim() == 0) throw new OutOfBoundsException("too many indices for array: array is 0-dimensional");
         int[] rest = Arrays.copyOfRange(a.shape, 1, a.ndim());

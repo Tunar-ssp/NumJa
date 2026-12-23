@@ -8,7 +8,6 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 
-// Dtypes, broadcasting, views, matmul: compared with real NumPy.
 class ArraysCoreTest {
     private final Map<String, Expected.Operation> operations = new HashMap<>();
 
@@ -17,7 +16,6 @@ class ArraysCoreTest {
     }
 
     private void two(String name, BinaryOperator<ndarray> f) {
-        // "add|x|x" has the same input twice, so both are always in the list.
         operations.put(name, (arrays, options) -> f.apply(arrays[0], arrays[1]));
     }
 

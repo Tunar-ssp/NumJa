@@ -2,7 +2,6 @@ package numja.nn;
 
 import java.util.List;
 
-// Changes the weights a little, so that the loss gets smaller.
 public abstract class Optimizer {
     public double learningRate;
 

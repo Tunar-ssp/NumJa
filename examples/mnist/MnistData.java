@@ -13,7 +13,7 @@ import numja.ndarray;
 import numja.nn.Dataset;
 import numja.np;
 
-// Reads the original MNIST files (gzipped "IDX" format).
+//Reads the original MNIST files (idx format)
 public class MnistData {
     public static final int PIXELS = 28 * 28;
     public static final int CLASSES = 10;
@@ -22,17 +22,14 @@ public class MnistData {
 
     private MnistData() {}
 
-    // The 60,000 images used for training.
     public static Dataset loadTrain(Path folder) throws IOException {
         return load(folder, "train-images-idx3-ubyte.gz", "train-labels-idx1-ubyte.gz");
     }
 
-    // The 10,000 images the network never sees during training.
     public static Dataset loadTest(Path folder) throws IOException {
         return load(folder, "t10k-images-idx3-ubyte.gz", "t10k-labels-idx1-ubyte.gz");
     }
 
-    // x: (n, 784) float32 with values from 0 to 1.   y: (n,) int64 with the digits.
     private static Dataset load(Path folder, String imagesName, String labelsName) throws IOException {
         return new Dataset(readImages(downloadIfMissing(folder, imagesName)),
             readLabels(downloadIfMissing(folder, labelsName)));
@@ -44,7 +41,6 @@ public class MnistData {
 
         Files.createDirectories(folder);
         System.out.println("Downloading " + SOURCE + name);
-        // Download to a temporary name first, so a broken download is never used.
         Path partial = folder.resolve(name + ".part");
         try (InputStream in = new URL(SOURCE + name).openStream()) {
             Files.copy(in, partial, StandardCopyOption.REPLACE_EXISTING);
@@ -54,7 +50,7 @@ public class MnistData {
 
     private static ndarray readImages(Path file) throws IOException {
         try (DataInputStream in = open(file)) {
-            // An IDX file starts with a number that says what is inside: 2051 for images, 2049 for labels.
+            //2051 = images, 2049 = labels
             checkType(file, in.readInt(), 2051);
             int count = in.readInt();
             int pixels = in.readInt() * in.readInt();
@@ -66,7 +62,7 @@ public class MnistData {
             for (int i = 0; i < count; i++) {
                 in.readFully(image);
                 for (int p = 0; p < PIXELS; p++) {
-                    // Java bytes go from -128 to 127. "& 0xFF" turns them back into 0 to 255.
+                    //Java bytes are -128..127, & 0xFF makes it 0..255
                     values[i * PIXELS + p] = (image[p] & 0xFF) / 255f;
                 }
             }

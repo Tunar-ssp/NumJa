@@ -13,12 +13,9 @@ import org.junit.jupiter.api.Test;
 class NpTest {
     private static final double TOLERANCE = 1e-12;
 
-    // ---- softmax ----
-
     @Test
     void softmaxDoesNotOverflowOnLargeValues() {
         ndarray p = np.softmax(np.array(new double[][] {{1000, 1001}}));
-        // Only the difference between the values matters: 1 / (1 + e) and e / (1 + e).
         assertEquals(1 / (1 + Math.E), p.get(0, 0), TOLERANCE);
         assertEquals(Math.E / (1 + Math.E), p.get(0, 1), TOLERANCE);
     }
@@ -52,11 +49,8 @@ class NpTest {
         assertThrows(OutOfBoundsException.class, () -> np.softmax(a, 2));
     }
 
-    // ---- shape checks ----
-
     @Test
     void subtractChecksShapes() {
-        // The smaller array first is the case that used to give a silent wrong answer.
         assertThrows(InvalidShapeException.class, () -> np.subtract(np.ones(1, 2), np.ones(2, 3)));
         assertThrows(InvalidShapeException.class, () -> np.subtract(np.ones(2, 3), np.ones(1, 2)));
     }
@@ -75,8 +69,6 @@ class NpTest {
         assertEquals(3.0, np.divide(a, b).get(0, 0));
     }
 
-    // ---- log ----
-
     @Test
     void logIsExact() {
         ndarray r = np.log(np.array(new double[][] {{1, Math.E, 0}}));
@@ -84,8 +76,6 @@ class NpTest {
         assertEquals(1.0, r.get(0, 1), TOLERANCE);
         assertEquals(Double.NEGATIVE_INFINITY, r.get(0, 2));
     }
-
-    // ---- array ----
 
     @Test
     void arrayCopiesItsInput() {
@@ -106,8 +96,6 @@ class NpTest {
     void arrayAcceptsEmptyInput() {
         assertEquals(0, np.array(new double[][] {}).size());
     }
-
-    // ---- slices ----
 
     @Test
     void basicSlicesStillWork() {

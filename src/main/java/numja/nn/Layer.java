@@ -3,14 +3,11 @@ package numja.nn;
 import java.util.List;
 import numja.ndarray;
 
-// One step of a network. The input has one row per sample.
 public abstract class Layer {
-    // Calculates the output, and remembers what backward() will need.
-    // training is true while learning. Dropout and BatchNorm behave differently then.
+    //training is true only while learning (Dropout and BatchNorm need it)
     public abstract ndarray forward(ndarray input, boolean training);
 
-    // Gets the gradient of the loss for this layer's output. Returns the gradient for its input,
-    // and sets the gradients of its parameters. This is the chain rule, one layer at a time.
+    //Takes the gradient of the output, returns the gradient of the input
     public abstract ndarray backward(ndarray gradient);
 
     public List<Parameter> parameters() {

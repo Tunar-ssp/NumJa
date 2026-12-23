@@ -1,4 +1,4 @@
-"""Repeats every number in RESULTS.md on this computer.
+"""Runs the tests, the MNIST training and the speed comparison.
 
 Usage: python tools/measure.py            everything
        python tools/measure.py benchmark  only the speed comparison
@@ -15,6 +15,10 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 OLD_VERSION = "8b2eccf"  # the last commit before the rewrite
+# Some machines limit NumPy to one core with these. NumJa uses all cores, so NumPy should too.
+for name in ["OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_CORETYPE", "OPENBLAS_L2_SIZE"]:
+    os.environ.pop(name, None)
+
 VECTOR = ["--add-modules", "jdk.incubator.vector"]
 # Set the variable GRADLE to use an installed Gradle instead of the wrapper.
 GRADLE = os.environ.get("GRADLE", os.path.join(ROOT, "gradlew.bat" if os.name == "nt" else "gradlew")).split("|")

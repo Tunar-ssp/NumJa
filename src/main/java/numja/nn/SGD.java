@@ -4,9 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import numja.ndarray;
 
-// Stochastic gradient descent with momentum. Like a ball rolling downhill, it keeps part of its speed:
-//   velocity = momentum * velocity + gradient
-//   weight   = weight - learningRate * velocity
+//velocity = momentum * velocity + gradient
 public class SGD extends Optimizer {
     private final double momentum;
     private final Map<Parameter, ndarray> velocities = new HashMap<>();

@@ -4,15 +4,13 @@ import java.util.List;
 import numja.ndarray;
 import numja.np;
 
-// Gives every column of the batch mean 0 and variance 1, then scales it with learned numbers:
-//   output = gamma * (input - mean) / sqrt(variance + epsilon) + beta
+//gamma * (input - mean) / sqrt(variance + epsilon) + beta
 public class BatchNorm extends Layer {
-    private static final double EPSILON = 1e-5; // no division by zero
+    private static final double EPSILON = 1e-5; //no division by zero
     private static final double MOMENTUM = 0.9;
 
     private final Parameter gamma;
     private final Parameter beta;
-    // Averages over the last batches. They are used after training, when there may be only one sample.
     private final Parameter runningMean;
     private final Parameter runningVariance;
 
@@ -51,8 +49,7 @@ public class BatchNorm extends Layer {
 
         ndarray g = gradient.mul(gamma.value);
         if (training) {
-            // The mean and the variance also depend on the input, and these two terms are their part:
-            // g - mean(g) is for the mean, and normalized * mean(g * normalized) is for the variance.
+            //mean and variance also depend on the input, these two terms come from them
             g = g.sub(g.mean(0, true)).sub(normalized.mul(g.mul(normalized).mean(0, true)));
         }
         return g.div(deviation);

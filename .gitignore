@@ -7,10 +7,5 @@ build/
 
 *.txt
 
-# Saved weights
-*.njz
-/Model/
-/weights.json
-
 # MNIST files
 /data/

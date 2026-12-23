@@ -3,7 +3,7 @@ package numja.nn;
 import numja.ndarray;
 import numja.np;
 
-// 1 / (1 + exp(-x)), always between 0 and 1
+//1 / (1 + exp(-x))
 public class Sigmoid extends Layer {
     private ndarray output;
 
@@ -13,7 +13,7 @@ public class Sigmoid extends Layer {
         return output;
     }
 
-    // The slope of the sigmoid is s * (1 - s).
+    //derivative: s * (1 - s)
     @Override
     public ndarray backward(ndarray gradient) {
         return gradient.mul(output).mul(np.subtract(1.0, output));

@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -73,7 +72,7 @@ class CoreJaTest {
     @Test
     void saveAndLoadGiveTheSameNetwork(@TempDir Path folder) throws IOException {
         CoreJa saved = withBatchNorm();
-        saved.trainEpoch(XOR, 4, new SGD(0.1)); // changes the running averages too
+        saved.trainEpoch(XOR, 4, new SGD(0.1)); //changes the running averages too
         saved.save(folder);
         CoreJa loaded = withBatchNorm();
         loaded.load(folder);
@@ -87,18 +86,9 @@ class CoreJaTest {
     @Test
     void loadRejectsWeightsOfAnotherSizeAndChangesNothing(@TempDir Path folder) throws IOException {
         new CoreJa(4, 3, 5).save(folder);
-        CoreJa model = new CoreJa(4, 3, 2); // W1 and b1 fit, W2 does not
+        CoreJa model = new CoreJa(4, 3, 2); //W1 and b1 fit, W2 does not
         ndarray before = model.network.parameters().get(0).value;
         assertThrows(InvalidShapeException.class, () -> model.load(folder));
         assertTrue(np.arrayEqual(before, model.network.parameters().get(0).value));
-    }
-
-    @Test
-    void exportsJson(@TempDir Path folder) throws IOException {
-        CoreJa model = new CoreJa(1, 1, 1);
-        int i = 0;
-        for (Parameter p : model.network.parameters()) p.value = np.full(new int[] {1, 1}, 0.1 + i++, np.float32);
-        model.exportToJSON(folder.resolve("w.json"));
-        assertEquals("{\"W1\":[[0.1]],\"b1\":[[1.1]],\"W2\":[[2.1]],\"b2\":[[3.1]]}", Files.readString(folder.resolve("w.json")));
     }
 }

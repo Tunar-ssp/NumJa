@@ -1,12 +1,8 @@
 package numja;
 
-// Matrix multiplication in plain Java. Two ideas make it fast:
-//
-// 1. Blocks: b is cut into blocks that fit in the CPU cache, so a block is still there
-//    when the next row of a needs it.
-// 2. Separate small arrays that are all read at the same index j. Then Java knows that they do not
-//    overlap and calculates many numbers with one instruction. With offsets such as b[start + j]
-//    in one big array it does not do that, which was about 4 times slower.
+//Same i-k-j loop as my first version, but faster because:
+//1. b is cut into blocks that fit in the CPU cache
+//2. Rows are copied to small arrays, so Java can use SIMD instructions on them
 final class PlainKernel implements MatmulKernel {
     private static final int BLOCK_ROWS = 64;
     private static final int BLOCK_COLUMNS = 1024;
@@ -37,10 +33,9 @@ final class PlainKernel implements MatmulKernel {
         }
     }
 
-    // sum += a[k] * (row k of the block), for every k
     private static void addRows(double[] a, int rowA, double[][] block, double[] sum) {
         int k = 0;
-        // Four rows at once: sum is read and written 4 times less often.
+        //4 rows at once, so sum is read and written 4 times less
         for (; k + 4 <= block.length; k += 4) {
             addFour(a[rowA + k], block[k], a[rowA + k + 1], block[k + 1],
                 a[rowA + k + 2], block[k + 2], a[rowA + k + 3], block[k + 3], sum);
@@ -91,10 +86,9 @@ final class PlainKernel implements MatmulKernel {
         }
     }
 
-    // sum += a[k] * (row k of the block), for every k
     private static void addRows(float[] a, int rowA, float[][] block, float[] sum) {
         int k = 0;
-        // Four rows at once: sum is read and written 4 times less often.
+        //4 rows at once, so sum is read and written 4 times less
         for (; k + 4 <= block.length; k += 4) {
             addFour(a[rowA + k], block[k], a[rowA + k + 1], block[k + 1],
                 a[rowA + k + 2], block[k + 2], a[rowA + k + 3], block[k + 3], sum);

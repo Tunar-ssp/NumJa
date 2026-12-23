@@ -2,16 +2,13 @@ package numja;
 
 import numja.exceptions.InvalidShapeException;
 
-// Operations that turn a whole axis into one value: sum, mean, max ...
 final class Reductions {
     private Reductions() {}
 
-    // Reads "length" values of x (at start, start + step, ...) and writes one value to out.
     interface RowReducer {
         void run(ndarray x, int start, int step, int length, ndarray out, int position);
     }
 
-    // The whole array: look at it as one long axis. The result has 0 dimensions.
     static ndarray reduceAll(ndarray a, DType type, RowReducer reducer) {
         return reduce(a.reshape(a.size()), 0, false, type, reducer);
     }
@@ -20,13 +17,11 @@ final class Reductions {
         axis = Shapes.axis(axis, a.ndim());
         int length = a.shape[axis];
 
-        // Shrink the axis to size 1. Then both arrays have matching axes and can be walked together.
         ndarray starts = a.range(axis, 0, Math.min(length, 1), 1);
         int[] shape = a.shape();
         shape[axis] = 1;
         ndarray out = new ndarray(type, shape);
         if (length == 0) {
-            // Nothing to read, but for example a sum still gives 0.
             for (int i = 0; i < out.size(); i++) reducer.run(a, 0, 0, 0, out, i);
         } else {
             int step = a.strides[axis];
@@ -62,7 +57,7 @@ final class Reductions {
         out.writeDouble(position, sumOf(x, start, step, length) / length);
     }
 
-    // The average squared distance to the mean. ddof=1 divides by n-1 instead of n.
+    //ddof=1 divides by n-1
     static double variance(ndarray x, int start, int step, int length, int ddof) {
         double mean = sumOf(x, start, step, length) / length;
         double total = 0;
@@ -73,8 +68,7 @@ final class Reductions {
         return total / Math.max(0, length - ddof);
     }
 
-    // Four running totals at once: the CPU can do these additions side by side,
-    // while a single total would have to wait for every addition to finish.
+    //4 totals at once, CPU can do them side by side
     private static double sumOf(ndarray x, int start, int step, int length) {
         double total0 = 0;
         double total1 = 0;
@@ -113,7 +107,7 @@ final class Reductions {
         else out.writeLong(position, x.readLong(start + best * step));
     }
 
-    // Where the largest (or smallest) value is. The first one wins, and NaN beats everything.
+    //First one wins, NaN beats everything
     private static int best(ndarray x, int start, int step, int length, boolean largest, String name) {
         if (length == 0) {
             throw new InvalidShapeException("zero-size array to reduction operation " + name + " which has no identity");

@@ -14,7 +14,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-// The files in resources/expected/npy were written by real NumPy.
 class NpyFileTest {
     @TempDir
     Path folder;

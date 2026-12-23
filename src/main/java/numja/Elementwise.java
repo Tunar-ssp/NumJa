@@ -6,7 +6,6 @@ import java.util.function.LongBinaryOperator;
 import java.util.function.LongUnaryOperator;
 import numja.exceptions.InvalidDTypeException;
 
-// Runs an operation on every element, with broadcasting and dtype promotion.
 final class Elementwise {
     private Elementwise() {}
 
@@ -19,8 +18,7 @@ final class Elementwise {
         return compute(op, a, b, type);
     }
 
-    // Scalars are "weak" like in NumPy: they follow the array's dtype when they can.
-    // float32 array * 2.5 stays float32, but int64 array * 2.5 must become float64.
+    //float32 array * 2.5 stays float32, but int64 array * 2.5 becomes float64
     static ndarray scalarFor(ndarray a, double scalar) {
         return np.full(new int[0], scalar, a.dtype().toFloat());
     }
@@ -65,8 +63,6 @@ final class Elementwise {
             else floats(op, x, y, out);
             return out;
         }
-        // int32 and bool are calculated as int64 and then turned back, which also
-        // gives int32 its normal wrap-around when a result is too big.
         ndarray x = a.cast(DType.int64).broadcastTo(shape);
         ndarray y = b.cast(DType.int64).broadcastTo(shape);
         ndarray out = new ndarray(DType.int64, shape);
@@ -74,8 +70,7 @@ final class Elementwise {
         return out.cast(type);
     }
 
-    // The values are copied to small arrays, calculated there, and copied back. These arrays fit in the
-    // CPU cache, and Java turns such simple loops into instructions that handle many numbers at once.
+    //Copy to small arrays, calculate there, copy back. They fit in the cache and it is much faster
     private static final int PIECE = 1024;
 
     private static void doubles(BinaryOp op, ndarray a, ndarray b, ndarray out) {
@@ -122,7 +117,6 @@ final class Elementwise {
         }
     }
 
-    // The same for float32.
     private static void floats(BinaryOp op, ndarray a, ndarray b, ndarray out) {
         int length = Loops.rowLength(out.shape);
         int stepX = Loops.rowStep(a);
@@ -181,7 +175,6 @@ final class Elementwise {
         }, a, b, out);
     }
 
-    // exp, log, sqrt ...: the result is always a float.
     static ndarray unary(ndarray a, DoubleUnaryOperator f) {
         ndarray x = a.cast(a.dtype().toFloat());
         ndarray out = new ndarray(x.dtype(), a.shape);
@@ -195,7 +188,6 @@ final class Elementwise {
         return out;
     }
 
-    // abs, negative: the result keeps the dtype.
     static ndarray unary(ndarray a, DoubleUnaryOperator onDoubles, LongUnaryOperator onLongs) {
         if (a.dtype().isFloat()) return unary(a, onDoubles);
         ndarray out = new ndarray(a.dtype(), a.shape);

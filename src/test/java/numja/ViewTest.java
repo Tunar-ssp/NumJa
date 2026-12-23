@@ -24,7 +24,6 @@ class ViewTest {
         assertTrue(a.T().sharesMemory(a));
         assertTrue(a.reshape(6, 4).sharesMemory(a));
         assertTrue(a.get("1, :, 1:3").sharesMemory(a));
-        // Splitting an axis of a transposed array still needs no copy, joining two does.
         assertTrue(a.T().reshape(2, 2, 3, 2).sharesMemory(a));
         assertFalse(a.T().reshape(24).sharesMemory(a));
     }

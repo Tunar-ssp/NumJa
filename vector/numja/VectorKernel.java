@@ -4,10 +4,9 @@ import jdk.incubator.vector.DoubleVector;
 import jdk.incubator.vector.FloatVector;
 import jdk.incubator.vector.VectorSpecies;
 
-// Matrix multiplication with the Java Vector API: one instruction works on many numbers at once.
-// The API is still experimental ("incubator"), so this class is optional and not part of the library itself.
+//b is packed into narrow panels, then 4 rows of a are multiplied at once with SIMD.
+//Needs --add-modules jdk.incubator.vector
 final class VectorKernel implements MatmulKernel {
-    // The widest vectors of this CPU, for example 8 doubles or 16 floats with AVX-512.
     private static final VectorSpecies<Double> DOUBLES = DoubleVector.SPECIES_PREFERRED;
     private static final VectorSpecies<Float> FLOATS = FloatVector.SPECIES_PREFERRED;
     private static final int BLOCK_ROWS = 256;
@@ -24,8 +23,6 @@ final class VectorKernel implements MatmulKernel {
         for (int top = 0; top < inner; top += BLOCK_ROWS) {
             int first = top;
             int depth = Math.min(BLOCK_ROWS, inner - top);
-            // Copy this block of b into narrow panels, so that the kernel reads memory in a straight line.
-            // The last panel is filled up with zeros.
             MatmulKernel.forRowBlocks(panels, work, (from, to) -> {
                 for (int panel = from; panel < to; panel++) {
                     int length = Math.min(width, columns - panel * width);
@@ -49,7 +46,6 @@ final class VectorKernel implements MatmulKernel {
                             fourRows(a, rowA, inner, packed, startPanel, depth, c, rowC, columns);
                             continue;
                         }
-                        // At the right and bottom edges, calculate next to c and add only the part that fits.
                         java.util.Arrays.fill(edge, 0);
                         for (int r = 0; r < count; r++) {
                             oneRow(a, rowA + r * inner, packed, startPanel, depth, edge, r * width);
@@ -61,7 +57,6 @@ final class VectorKernel implements MatmulKernel {
         }
     }
 
-    // Calculates 4 rows and 2 vectors of c. All 8 sums stay in CPU registers until the end.
     private static void fourRows(double[] a, int rowA, int inner, double[] panel, int start, int depth,
                                  double[] c, int rowC, int columns) {
         int lanes = DOUBLES.length();
@@ -72,7 +67,6 @@ final class VectorKernel implements MatmulKernel {
         for (int k = 0; k < depth; k++) {
             DoubleVector b0 = DoubleVector.fromArray(DOUBLES, panel, start + 2 * k * lanes);
             DoubleVector b1 = DoubleVector.fromArray(DOUBLES, panel, start + (2 * k + 1) * lanes);
-            // x.fma(b, c) is x * b + c in one instruction
             DoubleVector x = DoubleVector.broadcast(DOUBLES, a[rowA + k]);
             c00 = x.fma(b0, c00);
             c01 = x.fma(b1, c01);
@@ -123,8 +117,6 @@ final class VectorKernel implements MatmulKernel {
         for (int top = 0; top < inner; top += BLOCK_ROWS) {
             int first = top;
             int depth = Math.min(BLOCK_ROWS, inner - top);
-            // Copy this block of b into narrow panels, so that the kernel reads memory in a straight line.
-            // The last panel is filled up with zeros.
             MatmulKernel.forRowBlocks(panels, work, (from, to) -> {
                 for (int panel = from; panel < to; panel++) {
                     int length = Math.min(width, columns - panel * width);
@@ -148,7 +140,6 @@ final class VectorKernel implements MatmulKernel {
                             fourRows(a, rowA, inner, packed, startPanel, depth, c, rowC, columns);
                             continue;
                         }
-                        // At the right and bottom edges, calculate next to c and add only the part that fits.
                         java.util.Arrays.fill(edge, 0);
                         for (int r = 0; r < count; r++) {
                             oneRow(a, rowA + r * inner, packed, startPanel, depth, edge, r * width);
@@ -160,7 +151,6 @@ final class VectorKernel implements MatmulKernel {
         }
     }
 
-    // Calculates 4 rows and 2 vectors of c. All 8 sums stay in CPU registers until the end.
     private static void fourRows(float[] a, int rowA, int inner, float[] panel, int start, int depth,
                                  float[] c, int rowC, int columns) {
         int lanes = FLOATS.length();
@@ -171,7 +161,6 @@ final class VectorKernel implements MatmulKernel {
         for (int k = 0; k < depth; k++) {
             FloatVector b0 = FloatVector.fromArray(FLOATS, panel, start + 2 * k * lanes);
             FloatVector b1 = FloatVector.fromArray(FLOATS, panel, start + (2 * k + 1) * lanes);
-            // x.fma(b, c) is x * b + c in one instruction
             FloatVector x = FloatVector.broadcast(FLOATS, a[rowA + k]);
             c00 = x.fma(b0, c00);
             c01 = x.fma(b1, c01);

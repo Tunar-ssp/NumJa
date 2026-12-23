@@ -3,7 +3,6 @@ package numja.nn;
 import numja.ndarray;
 import numja.np;
 
-// Like Sigmoid, but between -1 and 1
 public class Tanh extends Layer {
     private ndarray output;
 
@@ -13,7 +12,7 @@ public class Tanh extends Layer {
         return output;
     }
 
-    // The slope of tanh is 1 - tanh^2.
+    //derivative: 1 - tanh^2
     @Override
     public ndarray backward(ndarray gradient) {
         return gradient.mul(np.subtract(1.0, output.mul(output)));

@@ -3,7 +3,7 @@ package numja.nn;
 import numja.ndarray;
 import numja.np;
 
-// max(0, x)
+//max(0, x)
 public class ReLU extends Layer {
     private ndarray positive;
 
@@ -13,7 +13,6 @@ public class ReLU extends Layer {
         return np.maximum(input, 0);
     }
 
-    // The slope is 1 where the input was positive, and 0 everywhere else.
     @Override
     public ndarray backward(ndarray gradient) {
         return gradient.mul(positive);

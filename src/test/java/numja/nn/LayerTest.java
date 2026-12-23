@@ -59,7 +59,6 @@ class LayerTest {
         assertEquals(0, np.abs(output.mean(0)).max().item(), 1e-6);
         assertEquals(1, output.std(0).max().item(), 1e-4);
         for (int i = 0; i < 200; i++) layer.forward(input, true);
-        // After many batches, a single sample is normalized in the same way.
         ndarray single = layer.forward(input.get("0:1"), false);
         assertEquals(output.get(0, 0), single.get(0, 0), 1e-4);
     }
@@ -69,12 +68,11 @@ class LayerTest {
         SoftmaxCrossEntropy loss = new SoftmaxCrossEntropy();
         double value = loss.forward(np.array(new double[][] {{1000, 0}}), np.array(new int[] {1}));
         assertEquals(-Math.log(1e-12), value, 1e-9);
-        assertEquals(-1.0, loss.backward().get(0, 1)); // still a full step in the right direction
+        assertEquals(-1.0, loss.backward().get(0, 1)); //still a full step in the right direction
     }
 
     @Test
     void lossIsTheAverageOverTheBatch() {
-        // softmax of log(p) is p again
         ndarray scores = np.log(np.array(new double[][] {{0.25, 0.75}, {0.5, 0.5}}));
         double value = new SoftmaxCrossEntropy().forward(scores, np.array(1, 0));
         assertEquals(-(Math.log(0.75) + Math.log(0.5)) / 2, value, 1e-9);
@@ -104,7 +102,6 @@ class LayerTest {
         assertEquals(7, parts[0].size());
         assertEquals(3, parts[1].size());
         assertTrue(np.arrayEqual(np.arange(10), np.sort(np.concatenate(parts[0].y, parts[1].y))));
-        // Every row still belongs to its label.
         assertTrue(np.arrayEqual(parts[0].y.mul(2), parts[0].x.get(":, 0")));
     }
 }

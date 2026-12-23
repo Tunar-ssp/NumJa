@@ -4,26 +4,21 @@ import java.util.Arrays;
 import numja.exceptions.InvalidShapeException;
 import numja.exceptions.OutOfBoundsException;
 
-// An array with any number of dimensions.
-//
-// All values are in one flat Java array. The element at index (i, j, k) is at
-//   offset + i * strides[0] + j * strides[1] + k * strides[2]
-// This is why transpose, slices and most reshapes need no copy: they return a "view", a new
-// ndarray with other strides over the same data. Changing a view changes the original too.
+//All numbers are in one flat array
+//a[i,j,k] is at: offset + i*strides[0] + j*strides[1] + k*strides[2]
+//So transpose and slices only change shape and strides, they do not copy anything (a view)
 public class ndarray {
-    final Object data; // double[], float[], long[], int[] or boolean[], depending on dtype
+    final Object data; //double[], float[], long[], int[] or boolean[], depending on dtype
     final int[] shape;
-    final int[] strides; // counted in elements, not bytes
+    final int[] strides; //counted in elements, not bytes
     final int offset;
     private final DType dtype;
     private final boolean writeable;
 
-    // A new array filled with zeros.
     ndarray(DType dtype, int... shape) {
         this(dtype.newArray(Shapes.size(shape)), dtype, shape.clone(), Shapes.strides(shape), 0, true);
     }
 
-    // Uses an existing flat array without copying it.
     ndarray(Object data, DType dtype, int[] shape) {
         this(data, dtype, shape, Shapes.strides(shape), 0, true);
     }
@@ -63,12 +58,10 @@ public class ndarray {
         return dtype;
     }
 
-    // True if both arrays use the same memory, so changing one can change the other.
     public boolean sharesMemory(ndarray other) {
         return data == other.data;
     }
 
-    // True if the values are packed one after another in reading order.
     boolean isContiguous() {
         int expected = 1;
         for (int i = shape.length - 1; i >= 0; i--) {
@@ -80,7 +73,6 @@ public class ndarray {
     }
 
     //---------------------------Reading and writing the flat data----------------------
-    // "position" is a place in the flat array, not an index of the ndarray.
 
     double readDouble(int position) {
         switch (dtype) {
@@ -142,17 +134,15 @@ public class ndarray {
 
     //---------------------------Get and set----------------------
 
-    // One element. Negative indexes count from the end.
     public double get(int... index) {
         return readDouble(position(index));
     }
 
-    // One element without going through double, which is only exact up to 2^53.
+    //double is exact only up to 2^53
     public long getLong(int... index) {
         return readLong(position(index));
     }
 
-    // The value of an array with exactly one element, for example the result of sum().
     public double item() {
         checkOneElement();
         return readDouble(offset);
@@ -170,13 +160,12 @@ public class ndarray {
         }
     }
 
-    // A view, for example a.get("1:3, :").
+    //a.get("1:3, :") returns a view
     public ndarray get(String slice) {
         return SliceParser.slice(this, slice);
     }
 
-    // The elements where a bool array is true: a.get(a.gt(0)).
-    // With an array of whole numbers it picks those rows: a.get(np.array(2, 0)).
+    //a.get(a.gt(0)) or a.get(np.array(2, 0))
     public ndarray get(ndarray maskOrIndexes) {
         return Masks.get(this, maskOrIndexes);
     }
@@ -214,10 +203,9 @@ public class ndarray {
         assign(np.full(new int[0], value, dtype));
     }
 
-    // Copies values into this array, with broadcasting.
     void assign(ndarray values) {
         checkWriteable();
-        // When both share memory, writing could change values that were not read yet.
+        //If they share memory we could overwrite values before reading them
         ndarray source = (sharesMemory(values) ? values.copy() : values).broadcastTo(shape);
         int length = Loops.rowLength(shape);
         int stepIn = Loops.rowStep(source);
@@ -235,7 +223,6 @@ public class ndarray {
 
     //---------------------------Views----------------------
 
-    // One index along an axis. That axis disappears.
     ndarray select(int axis, int index) {
         int start = Shapes.index(index, shape[axis], axis);
         int[] newShape = new int[shape.length - 1];
@@ -248,7 +235,6 @@ public class ndarray {
         return view(newShape, newStrides, offset + start * strides[axis]);
     }
 
-    // "count" indexes along an axis: start, start + step, start + 2 * step ...
     ndarray range(int axis, int start, int count, int step) {
         int[] newShape = shape.clone();
         int[] newStrides = strides.clone();
@@ -260,11 +246,11 @@ public class ndarray {
     public ndarray broadcastTo(int... target) {
         if (Arrays.equals(shape, target)) return this;
         int[] newStrides = Shapes.broadcastStrides(shape, strides, target);
-        // Many elements of this view are the same place in memory, so it is read-only like in NumPy.
+        //read-only like in NumPy, because many elements share the same place in memory
         return new ndarray(data, dtype, target.clone(), newStrides, offset, false);
     }
 
-    // Reverses the axes. This only swaps shape and strides, no value moves.
+    //No value moves here, only shape and strides are swapped
     public ndarray transpose() {
         int[] axes = new int[shape.length];
         for (int i = 0; i < axes.length; i++) {
@@ -273,7 +259,6 @@ public class ndarray {
         return permute(axes);
     }
 
-    // transpose(1, 0, 2): axis i of the result is axis axes[i] of this array.
     public ndarray transpose(int... axes) {
         return axes.length == 0 && shape.length > 0 ? transpose() : permute(axes);
     }
@@ -312,7 +297,7 @@ public class ndarray {
         return permute(axes);
     }
 
-    // One size can be -1, then it is calculated. Returns a view when the memory layout allows it.
+    //One size can be -1, then we calculate it
     public ndarray reshape(int... newShape) {
         int[] resolved = Shapes.resolveReshape(size(), newShape);
         int[] newStrides = Shapes.reshapeStrides(shape, strides, resolved);
@@ -332,12 +317,10 @@ public class ndarray {
         return result;
     }
 
-    // A 1-dimensional copy.
     public ndarray flatten() {
         return copy().reshape(-1);
     }
 
-    // Always a copy, like in NumPy. Floats lose the part after the point when they become whole numbers.
     public ndarray astype(DType type) {
         if (type == dtype) return copy();
         ndarray result = new ndarray(type, shape);
@@ -345,19 +328,15 @@ public class ndarray {
         return result;
     }
 
-    // Like astype, but without a copy when the dtype is already right.
     ndarray cast(DType type) {
         return type == dtype ? this : astype(type);
     }
 
-    // All values in reading order.
     public double[] toDoubleArray() {
         return (double[]) astype(DType.float64).data;
     }
 
     //---------------------------Results along an axis----------------------
-    // Without an axis they use the whole array. Like NumPy scalars, the results keep their dtype.
-    // Use item() to get a Java number.
 
     public ndarray sum() { return np.sum(this); }
     public ndarray sum(int axis) { return np.sum(this, axis); }
@@ -400,7 +379,7 @@ public class ndarray {
     public ndarray all(int axis, boolean keepdims) { return np.all(this, axis, keepdims); }
 
     //---------------------------Bridges----------------------
-    // The long versions are used for whole numbers, so an int array + 1 stays an int array.
+    //long versions are needed because int array + 1 should stay int
 
     public ndarray add(ndarray val) { return np.add(this, val); }
     public ndarray add(double val) { return np.add(this, val); }
@@ -422,7 +401,6 @@ public class ndarray {
     public ndarray power(double val) { return np.power(this, val); }
     public ndarray power(long val) { return np.power(this, val); }
 
-    // Short names
     public ndarray sub(ndarray val) { return subtract(val); }
     public ndarray sub(double val) { return subtract(val); }
     public ndarray sub(long val) { return subtract(val); }
@@ -433,7 +411,6 @@ public class ndarray {
     public ndarray div(double val) { return divide(val); }
     public ndarray div(long val) { return divide(val); }
 
-    // Comparisons give bool arrays
     public ndarray gt(ndarray val) { return Elementwise.compare(CompareOp.GREATER, this, val); }
     public ndarray gt(double val) { return gt(Elementwise.scalarFor(this, val)); }
     public ndarray gt(long val) { return gt(Elementwise.scalarFor(this, val)); }

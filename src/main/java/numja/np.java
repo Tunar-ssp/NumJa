@@ -21,7 +21,7 @@ public class np {
     public static final LinearAlgebra linalg = new LinearAlgebra();
 
     //------------------Creating arrays---------------------
-    // Every method here copies its input. Whole numbers become int64, like in Python.
+    //Everything here copies the input, like NumPy
 
     public static ndarray array(double... values) {
         return new ndarray(values.clone(), float64, new int[] {values.length});
@@ -43,16 +43,13 @@ public class np {
         return new ndarray(values.clone(), bool, new int[] {values.length});
     }
 
-    // An empty array, float64 like np.array([]).
     public static ndarray array() {
         return zeros(0);
     }
 
-    // Any depth of nested Java arrays: double[][], int[][][] ... A single number gives a 0-dimensional array.
     public static ndarray array(Object nested) {
         if (nested instanceof ndarray) return ((ndarray) nested).copy();
 
-        // Follow the first element of each level to find the shape.
         int[] shape = new int[0];
         Object level = nested;
         Class<?> type = nested.getClass();
@@ -149,7 +146,6 @@ public class np {
         return arange(0, end, 1);
     }
 
-    // Whole numbers give an int64 array.
     public static ndarray arange(long start, long end, long step) {
         return arange((double) start, (double) end, (double) step).astype(int64);
     }
@@ -163,7 +159,7 @@ public class np {
         for (int i = 0; i < num; i++) {
             values[i] = num == 1 ? start : start + i * ((end - start) / (num - 1));
         }
-        if (num > 1) values[num - 1] = end; // no rounding error at the end
+        if (num > 1) values[num - 1] = end; //no rounding error at the end
         return new ndarray(values, float64, new int[] {num});
     }
 
@@ -176,10 +172,8 @@ public class np {
     public static ndarray squeeze(ndarray a, int axis) { return Joining.squeeze(a, axis); }
     public static ndarray expandDims(ndarray a, int axis) { return Joining.expandDims(a, axis); }
 
-    // Equal parts. They are views, so changing a part changes the original.
     public static ndarray[] split(ndarray a, int sections) { return Joining.split(a, sections, 0); }
     public static ndarray[] split(ndarray a, int sections, int axis) { return Joining.split(a, sections, axis); }
-    // Parts that are cut at the given indexes.
     public static ndarray[] split(ndarray a, int[] indexes, int axis) { return Joining.split(a, indexes, axis); }
 
     //------------------Joining and sorting---------------------
@@ -197,7 +191,6 @@ public class np {
 
     //------------------Conditions---------------------
 
-    // x where the condition is true, y everywhere else. All three broadcast.
     public static ndarray where(ndarray condition, ndarray x, ndarray y) { return Masks.where(condition, x, y); }
     public static ndarray where(ndarray condition, ndarray x, double y) { return where(condition, x, Elementwise.scalarFor(x, y)); }
     public static ndarray where(ndarray condition, ndarray x, long y) { return where(condition, x, Elementwise.scalarFor(x, y)); }
@@ -215,10 +208,9 @@ public class np {
         return Arrays.equals(a.shape, b.shape) && a.eq(b).all().itemLong() == 1;
     }
 
-    // True if all values are almost equal, with NumPy's standard tolerances.
     public static boolean allclose(ndarray a, ndarray b) {
         ndarray close = abs(a.subtract(b)).le(abs(b).multiply(1e-5).add(1e-8));
-        return logicalOr(close, a.eq(b)).all().itemLong() == 1; // a.eq(b) is for infinity
+        return logicalOr(close, a.eq(b)).all().itemLong() == 1; //a.eq(b) is for infinity
     }
 
     //------------------Two arrays, with broadcasting---------------------
@@ -274,20 +266,16 @@ public class np {
     public static ndarray clip(ndarray a, long min, long max) { return minimum(maximum(a, min), max); }
     public static ndarray negative(ndarray a) { return Elementwise.unary(a, x -> -x, x -> -x); }
 
-    // Softmax along the last axis, so every row of a batch becomes its own set of probabilities.
     public static ndarray softmax(ndarray a) {
         return softmax(a, -1);
     }
 
-    // The values along the axis sum to 1.
     public static ndarray softmax(ndarray a, int axis) {
-        // Put the axis last, so that every row can be calculated on its own.
         ndarray x = a.astype(a.dtype().toFloat()).swapaxes(axis, -1);
         int length = Loops.rowLength(x.shape);
         int step = Loops.rowStep(x);
         Loops.forEachRow(x.shape, p -> {
-            // exp(1000) is infinity. Subtracting the max makes the largest exponent 0,
-            // and does not change the answer because the factor exp(-max) cancels out.
+            //exp(1000) is infinity, so subtract the max first. The answer does not change
             double max = Double.NEGATIVE_INFINITY;
             for (int i = 0; i < length; i++) {
                 max = Math.max(max, x.readDouble(p[0] + i * step));
@@ -306,8 +294,7 @@ public class np {
     }
 
     //------------------Results along an axis---------------------
-    // Without an axis the whole array is used, and the result has 0 dimensions (see item()).
-    // keepdims leaves the used axis in the shape with size 1, so the result still broadcasts.
+    //keepdims keeps the axis with size 1
 
     public static ndarray sum(ndarray a) { return Reductions.reduceAll(a, Reductions.sumType(a), Reductions::sum); }
     public static ndarray sum(ndarray a, int axis) { return sum(a, axis, false); }
@@ -379,14 +366,13 @@ public class np {
     public static ndarray dot(ndarray a, ndarray b) {
         if (a.ndim() == 0 || b.ndim() == 0) return multiply(a, b);
         if (b.ndim() > 2) {
-            // NumPy's dot and matmul are only different from here on, and NumPy itself recommends matmul.
+            //TODO: dot for more than 2 dimensions, it is different from matmul there
             throw new DimensionMismatchException("dot(): the second array can have at most 2 dimensions, use matmul");
         }
         return matmul(a, b);
     }
 
     //-------------Saving and Loading------------
-    // .npy files, the same format that NumPy uses. Like NumPy, save adds ".npy" to the name if it is missing.
     public static void save(String filename, ndarray a) throws IOException {
         NpyFile.save(Path.of(filename.endsWith(".npy") ? filename : filename + ".npy"), a);
     }

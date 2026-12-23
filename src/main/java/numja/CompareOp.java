@@ -1,6 +1,5 @@
 package numja;
 
-// Comparisons of two values. The result is a bool array.
 enum CompareOp {
     GREATER, GREATER_EQUAL, LESS, LESS_EQUAL, EQUAL, NOT_EQUAL;
 

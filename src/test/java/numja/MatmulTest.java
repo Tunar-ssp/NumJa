@@ -7,13 +7,11 @@ import org.junit.jupiter.api.Test;
 class MatmulTest {
     private final RandomGenerator random = new RandomGenerator(1);
 
-    // The task "vectorTest" expects the vector version, the task "test" the plain one.
     @Test
     void usesTheExpectedKernel() {
         assertEquals(System.getProperty("numja.kernel", "PlainKernel"), Matmul.KERNEL.getClass().getSimpleName());
     }
 
-    // Sizes around the edges of the blocks and vectors, where mistakes hide.
     @Test
     void blockedVersionsEqualTheSimpleDefinition() {
         int[][] sizes = {{1, 1, 1}, {3, 5, 7}, {4, 8, 16}, {5, 9, 17}, {33, 65, 31}, {64, 64, 64},
@@ -24,7 +22,6 @@ class MatmulTest {
             ndarray expected = simple(a, b);
             Expected.assertSame(expected, np.matmul(a, b));
             assertClose(expected, np.matmul(a.astype(np.float32), b.astype(np.float32)), 1e-4);
-            // Views: transposed, and starting in the middle of the data.
             Expected.assertSame(expected.T(), np.matmul(b.T(), a.T()));
         }
         ndarray big = random.randn(3, 20, 30);

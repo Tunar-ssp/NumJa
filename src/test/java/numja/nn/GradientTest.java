@@ -11,8 +11,7 @@ import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestFactory;
 
-// Checks every backward pass with the definition of a slope:
-//   (loss(x + h) - loss(x - h)) / (2 * h)
+//Numerical gradient: (loss(x + h) - loss(x - h)) / (2 * h)
 class GradientTest {
     private static final double H = 1e-5;
     private static final double TOLERANCE = 1e-7;
@@ -45,26 +44,24 @@ class GradientTest {
 
     private void checkLayer(Layer layer, boolean training) {
         new Sequential(layer).astype(np.float64);
-        // Other start values than 1 and 0, so that a forgotten gamma or beta would be noticed.
         for (Parameter p : layer.parameters()) {
             p.value = p.value.add(random.rand(p.value.shape()));
         }
         ndarray input = random.randn(7, 4);
         ndarray output = forward(layer, input, training);
 
-        // Any loss works. This one has a different, known gradient for every output.
+        //Every output gets a different gradient
         ndarray outputGradient = random.randn(output.shape());
         Loss loss = () -> forward(layer, input, training).mul(outputGradient).sum().item();
 
         ndarray inputGradient = layer.backward(outputGradient);
         checkGradient(loss, input, inputGradient, "input");
         for (Parameter p : layer.parameters()) {
-            // The running averages of BatchNorm are not learned.
             if (p.trainable) checkGradient(loss, p.value, p.gradient, p.name);
         }
     }
 
-    // The same seed every time, so Dropout always drops the same values.
+    //Same seed, so Dropout drops the same values
     private static ndarray forward(Layer layer, ndarray input, boolean training) {
         np.random.seed(3);
         return layer.forward(input, training);

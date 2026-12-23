@@ -5,21 +5,20 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
-// Turns arrays into text that looks like NumPy's: aligned columns, and "..." in big arrays.
+//Prints like NumPy: aligned columns and ... for big arrays
 final class Printer {
-    private static final int PRECISION = 8;     // most digits after the point
-    private static final int THRESHOLD = 1000;  // arrays with more elements are shortened
-    private static final int EDGE_ITEMS = 3;    // what stays at each end of a shortened axis
+    private static final int PRECISION = 8; //most digits after the point
+    private static final int THRESHOLD = 1000; //arrays with more elements are shortened
+    private static final int EDGE_ITEMS = 3; //what stays at each end of a shortened axis
     private static final int LINE_WIDTH = 75;
 
     private final ndarray a;
     private final boolean shorten;
 
-    // How to write the numbers. All of these are chosen so that the columns line up.
     private boolean exponent;
     private int digitsAfterPoint;
-    private int left;  // characters before the point
-    private int width; // characters of a whole number or bool
+    private int left; //characters before the point
+    private int width; //characters of a whole number or bool
 
     private Printer(ndarray a) {
         this.a = a;
@@ -51,7 +50,6 @@ final class Printer {
 
     //---------------------------Layout----------------------
 
-    // One axis per call: the last axis becomes a line, the others put lines under each other.
     private String block(ndarray part, String indent, int lineWidth) {
         int length = part.shape[0];
         boolean cut = shorten && length > 2 * EDGE_ITEMS;
@@ -61,7 +59,7 @@ final class Printer {
 
         for (int i = 0; i < length; i++) {
             boolean dots = cut && i == EDGE_ITEMS;
-            if (dots) i = length - EDGE_ITEMS - 1; // continue with the last items after this one
+            if (dots) i = length - EDGE_ITEMS - 1; //continue with the last items after this one
             if (part.ndim() == 1) {
                 String word = dots ? "..." : number(part, part.offset + i * part.strides[0]);
                 if (line.length() + word.length() > lineWidth - 1 && line.length() > indent.length()) {
@@ -79,7 +77,6 @@ final class Printer {
         return "[" + text.substring(indent.length()) + "]";
     }
 
-    // The positions of the values that will be printed. Only these decide the column width.
     private void collect(ndarray part, List<Integer> positions) {
         if (part.ndim() == 0) {
             positions.add(part.offset);
@@ -108,14 +105,13 @@ final class Printer {
         }
 
         double largest = 0;
-        double smallest = Double.POSITIVE_INFINITY; // smallest value that is not 0
+        double smallest = Double.POSITIVE_INFINITY; //smallest value that is not 0
         for (int p : positions) {
             double size = Math.abs(a.readDouble(p));
             if (size == 0 || Double.isNaN(size) || Double.isInfinite(size)) continue;
             largest = Math.max(largest, size);
             smallest = Math.min(smallest, size);
         }
-        // Very big, very small or very different numbers are easier to read as 1.5e+10.
         exponent = largest != 0 && (largest >= 1e8 || smallest < 1e-4 || largest / smallest > 1000);
 
         for (int p : positions) {
@@ -142,7 +138,6 @@ final class Printer {
         width = left + 1 + rightWidth(positions);
     }
 
-    // Characters after the point: the digits, and for exponents also "e+10".
     private int rightWidth(List<Integer> positions) {
         if (!exponent) return digitsAfterPoint;
         int longest = 0;
@@ -169,7 +164,6 @@ final class Printer {
                 text = scientific(value, shortest(value, part.dtype()), digitsAfterPoint);
             } else {
                 text = sign(value) + fixed(shortest(value, part.dtype()).abs(), PRECISION);
-                // Spaces on the right keep the points under each other.
                 text += " ".repeat(digitsAfterPoint - (text.length() - text.indexOf('.') - 1));
             }
         }
@@ -180,12 +174,10 @@ final class Printer {
         return Double.isNaN(value) ? "nan" : value > 0 ? "inf" : "-inf";
     }
 
-    // "-0.0" also has a sign.
     private static String sign(double value) {
         return value < 0 || 1 / value < 0 ? "-" : "";
     }
 
-    // The shortest decimal number that still means exactly this value, for example 0.1.
     private static BigDecimal shortest(double value, DType type) {
         return new BigDecimal(type == DType.float32 ? Float.toString((float) value) : Double.toString(value));
     }
@@ -195,14 +187,12 @@ final class Printer {
         return rounded.signum() == 0 ? BigDecimal.ZERO : rounded.stripTrailingZeros();
     }
 
-    // 2.50 -> "2.5" and 3.0 -> "3."
     private static String fixed(BigDecimal value, int digits) {
         String text = value.setScale(Math.min(digits, Math.max(0, value.scale())), RoundingMode.HALF_EVEN).toPlainString();
         if (!text.contains(".")) return text + ".";
         return text.replaceAll("0+$", "");
     }
 
-    // 12345 with 2 digits -> "1.23e+04"
     private static String scientific(double value, BigDecimal exact, int digits) {
         BigDecimal rounded = round(exact.abs(), digits + 1);
         int power = rounded.signum() == 0 ? 0 : rounded.precision() - rounded.scale() - 1;

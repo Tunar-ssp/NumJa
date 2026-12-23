@@ -1,7 +1,6 @@
 import NumJa.ndarray;
 import NumJa.np;
 
-// The first version of NumJa. It has no broadcasting, no axis and only float64.
 public class BenchOld {
     public static void main(String[] args) {
         for (int n : new int[] {128, 512, 1024}) {

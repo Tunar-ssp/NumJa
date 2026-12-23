@@ -1,20 +1,18 @@
 import java.util.Arrays;
 import java.util.Locale;
 
-// Measures how long an action takes: warm up first, then report the median of many runs.
 final class Bench {
-    // Java starts slowly and compiles the busy code while it runs. Warm up until that is done.
+    //JVM is slow at the start, so warm up first
     private static final double WARMUP_SECONDS = 3;
     private static final double MEASURE_SECONDS = 3;
     private static final int MIN_RUNS = 7;
 
-    static Object result; // keeps the result alive, so Java cannot skip the work
+    static Object result; //keeps the result alive, so Java cannot skip the work
 
     interface Action {
         Object run();
     }
 
-    // Prints: name <tab> milliseconds
     static void measure(String name, Action action) {
         long end = System.nanoTime() + (long) (WARMUP_SECONDS * 1e9);
         while (System.nanoTime() < end) result = action.run();

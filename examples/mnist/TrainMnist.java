@@ -14,7 +14,7 @@ import numja.np;
 
 public class TrainMnist {
     static final Path DATA_FOLDER = Path.of("data");
-    static final Path MODEL_FOLDER = Path.of("Model", "mnist");
+    static final Path MODEL_FOLDER = Path.of("docs", "weights");
 
     static CoreJa newModel() {
         return new CoreJa(new Sequential(
@@ -30,7 +30,7 @@ public class TrainMnist {
         double learningRateDecay = 0.8;
         np.random.seed(42);
 
-        // 5,000 training images are only used to check the progress. The test set stays untouched.
+        //5000 images for validation, test set is not used here
         Dataset[] parts = MnistData.loadTrain(DATA_FOLDER).split(5000, np.random);
         Dataset training = parts[0];
         Dataset validation = parts[1];

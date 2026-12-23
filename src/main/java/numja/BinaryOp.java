@@ -3,7 +3,6 @@ package numja;
 import java.util.function.DoubleBinaryOperator;
 import java.util.function.LongBinaryOperator;
 
-// Operations on two values. Floats use the first function, whole numbers and bools the second.
 enum BinaryOp {
     ADD((x, y) -> x + y, (x, y) -> x + y),
     SUBTRACT((x, y) -> x - y, (x, y) -> x - y),

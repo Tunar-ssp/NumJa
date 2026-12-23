@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-// NumJa cannot give the same random numbers as NumPy, so these tests check the properties.
 class RandomTest {
     private final RandomGenerator random = new RandomGenerator(1);
 

@@ -16,7 +16,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-// Uses tiny files in the MNIST format, so these tests need no download.
 class MnistTest {
     @TempDir
     Path folder;

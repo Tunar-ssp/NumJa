@@ -10,9 +10,7 @@ import java.util.Arrays;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-// Reads and writes NumPy's .npy format:
-//   the bytes 0x93 "NUMPY", a version, the length of the header,
-//   the header (a Python dict as text, with dtype and shape), then the raw values.
+//.npy format: 0x93 NUMPY, version, header length, header (dtype and shape), values
 final class NpyFile {
     private static final byte[] MAGIC = {(byte) 0x93, 'N', 'U', 'M', 'P', 'Y'};
     private static final Pattern HEADER = Pattern.compile(
@@ -24,8 +22,7 @@ final class NpyFile {
         String shape = Arrays.toString(a.shape).replace('[', '(').replace(']', ')');
         if (a.ndim() == 1) shape = "(" + a.shape[0] + ",)";
         String header = "{'descr': '" + code(a.dtype()) + "', 'fortran_order': False, 'shape': " + shape + ", }";
-        // NumPy leaves room so that the first size can grow later, and pads until the values start
-        // at a multiple of 64 bytes.
+        //Values must start at a multiple of 64 bytes
         if (a.ndim() > 0) header += " ".repeat(21 - String.valueOf(a.shape[0]).length());
         int start = MAGIC.length + 4 + header.length() + 1;
         header += " ".repeat((64 - start % 64) % 64) + "\n";
@@ -56,7 +53,7 @@ final class NpyFile {
         if (!Arrays.equals(magic, MAGIC)) throw new IOException(file + " is not a .npy file");
 
         int version = in.get();
-        in.get(); // minor version, always 0
+        in.get(); //minor version, always 0
         int headerLength = version == 1 ? in.getShort() & 0xFFFF : in.getInt();
         if (headerLength < 0 || headerLength > in.remaining()) throw new IOException(file + " is damaged");
         byte[] header = new byte[headerLength];
@@ -74,7 +71,7 @@ final class NpyFile {
 
         int[] shape = Arrays.stream(match.group(3).split(",")).map(String::trim).filter(s -> !s.isEmpty())
             .mapToInt(Integer::parseInt).toArray();
-        // Fortran order is column by column: read it with the shape reversed, then transpose.
+        //Fortran order is column by column
         boolean fortran = match.group(2).equals("True");
         ndarray result = new ndarray(type, fortran ? reversed(shape) : shape);
         if (in.remaining() < (long) result.size() * itemSize(type)) throw new IOException(file + " is damaged");
@@ -98,7 +95,6 @@ final class NpyFile {
         return result;
     }
 
-    // '<' means that the lowest byte comes first.
     private static String code(DType type) {
         switch (type) {
             case float64: return "<f8";

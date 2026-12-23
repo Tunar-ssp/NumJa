@@ -5,7 +5,6 @@ import java.util.List;
 import numja.DType;
 import numja.ndarray;
 
-// Layers one after another. It is a layer itself, so it can be used inside another Sequential.
 public class Sequential extends Layer {
     private final Layer[] layers;
 
@@ -22,7 +21,6 @@ public class Sequential extends Layer {
         return x;
     }
 
-    // From the last layer back to the first one.
     @Override
     public ndarray backward(ndarray gradient) {
         ndarray g = gradient;
@@ -41,7 +39,6 @@ public class Sequential extends Layer {
         return all;
     }
 
-    // Changes the dtype of all numbers in the network, for example to float64 for exact tests.
     public Sequential astype(DType dtype) {
         for (Parameter p : parameters()) {
             p.value = p.value.astype(dtype);
