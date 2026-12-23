@@ -6,7 +6,7 @@ It uses only the Java standard library. JUnit is there just for the tests.
 
 <img src="docs/images/demo.gif" alt="Drawing digits on the demo page while the network predicts them">
 
-**[Try it here](https://tunar-ssp.github.io/NumJaMl/)** and draw a digit yourself. The network is trained in Java, saved as `.npy`, and the browser loads the same files. You see the drawing, the 28x28 input, the 512 hidden neurons and the answer.
+**[Try it here](https://tunar-ssp.github.io/NumJa/)** and draw a digit yourself. The network is trained in Java, saved as `.npy`, and the browser loads the same files. You see the drawing, the 28x28 input, the 512 hidden neurons and the answer.
 
 ## Same thing in NumPy and NumJa
 
@@ -114,8 +114,8 @@ One square is one test. Most of them were first calculated by real NumPy, and Nu
 You need Java 17 or newer.
 
 ```
-git clone https://github.com/Tunar-ssp/NumJaMl
-cd NumJaMl
+git clone https://github.com/Tunar-ssp/NumJa
+cd NumJa
 ./gradlew test             # all tests
 ./gradlew trainMnist       # downloads MNIST and trains
 ./gradlew evaluateMnist    # accuracy and confusion matrix
