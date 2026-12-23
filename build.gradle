@@ -11,6 +11,12 @@ repositories {
 
 // The examples live outside the library, so the library never depends on them.
 sourceSets {
+    // Optional, faster matmul. It needs the experimental Vector API of the JDK.
+    vector {
+        java.srcDirs = ['vector']
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
     examples {
         java.srcDirs = ['examples']
         compileClasspath += sourceSets.main.output
@@ -28,9 +34,18 @@ dependencies {
 }
 
 tasks.withType(JavaCompile).configureEach {
-    options.release = 17
     options.encoding = 'UTF-8'
+    if (name == 'compileVectorJava') {
+        // "release" hides experimental modules, so this part uses source and target instead.
+        sourceCompatibility = '17'
+        targetCompatibility = '17'
+        options.compilerArgs += ['--add-modules', 'jdk.incubator.vector', '-Xlint:-options']
+    } else {
+        options.release = 17
+    }
 }
+
+def vectorArguments = ['--add-modules', 'jdk.incubator.vector']
 
 test {
     useJUnitPlatform()
@@ -39,6 +54,17 @@ test {
         exceptionFormat = 'full'
     }
 }
+
+// Runs all tests a second time with the vector version of matmul.
+tasks.register('vectorTest', Test) {
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.vector.output
+    jvmArgs vectorArguments
+    systemProperty 'numja.kernel', 'VectorKernel'
+    useJUnitPlatform()
+}
+check.dependsOn vectorTest
 
 // ./gradlew trainMnist | evaluateMnist | exportWeights
 def exampleTasks = [
@@ -51,6 +77,7 @@ exampleTasks.each { taskName, info ->
         group = 'examples'
         description = info[1]
         mainClass = info[0]
-        classpath = sourceSets.examples.runtimeClasspath
+        classpath = sourceSets.examples.runtimeClasspath + sourceSets.vector.output
+        jvmArgs vectorArguments
     }
 }

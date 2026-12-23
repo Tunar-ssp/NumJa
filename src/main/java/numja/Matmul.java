@@ -1,11 +1,12 @@
 package numja;
 
 import java.util.Arrays;
-import java.util.stream.IntStream;
 import numja.exceptions.DimensionMismatchException;
 
 // Matrix multiplication with NumPy's rules for 1-dimensional and stacked arrays.
 final class Matmul {
+    static final MatmulKernel KERNEL = MatmulKernel.load();
+
     private Matmul() {}
 
     static ndarray matmul(ndarray a, ndarray b) {
@@ -29,7 +30,7 @@ final class Matmul {
 
         // The axes before the last two are a stack of matrices, and they broadcast.
         int[] stack = Shapes.broadcast(Arrays.copyOf(x.shape, n - 2), Arrays.copyOf(y.shape, m - 2));
-        // copy() makes the values of each matrix packed, which the loops below need.
+        // copy() makes the values of each matrix packed, which the kernel needs.
         ndarray left = packed(x.cast(workType(type)).broadcastTo(append(stack, rows, inner)));
         ndarray right = packed(y.cast(workType(type)).broadcastTo(append(stack, inner, columns)));
         ndarray out = new ndarray(workType(type), append(stack, rows, columns));
@@ -61,35 +62,26 @@ final class Matmul {
         return result;
     }
 
-    // The order i, k, j reads both matrices row by row, which the CPU cache likes.
     private static void multiply(Object a, int startA, Object b, int startB, Object c, int startC,
                                  int rows, int inner, int columns, DType type) {
-        IntStream.range(0, rows).parallel().forEach(i -> {
-            int rowA = startA + i * inner;
-            int rowC = startC + i * columns;
+        if (type == DType.float64) {
+            KERNEL.multiply((double[]) a, startA, (double[]) b, startB, (double[]) c, startC, rows, inner, columns);
+        } else if (type == DType.float32) {
+            KERNEL.multiply((float[]) a, startA, (float[]) b, startB, (float[]) c, startC, rows, inner, columns);
+        } else {
+            wholeNumbers((long[]) a, startA, (long[]) b, startB, (long[]) c, startC, rows, inner, columns);
+        }
+    }
+
+    private static void wholeNumbers(long[] a, int startA, long[] b, int startB, long[] c, int startC,
+                                     int rows, int inner, int columns) {
+        for (int i = 0; i < rows; i++) {
             for (int k = 0; k < inner; k++) {
-                int rowB = startB + k * columns;
-                if (type == DType.float64) {
-                    addScaled(((double[]) a)[rowA + k], (double[]) b, rowB, (double[]) c, rowC, columns);
-                } else if (type == DType.float32) {
-                    addScaled(((float[]) a)[rowA + k], (float[]) b, rowB, (float[]) c, rowC, columns);
-                } else {
-                    addScaled(((long[]) a)[rowA + k], (long[]) b, rowB, (long[]) c, rowC, columns);
+                long value = a[startA + i * inner + k];
+                for (int j = 0; j < columns; j++) {
+                    c[startC + i * columns + j] += value * b[startB + k * columns + j];
                 }
             }
-        });
-    }
-
-    // c += value * b, for one row
-    private static void addScaled(double value, double[] b, int startB, double[] c, int startC, int length) {
-        for (int j = 0; j < length; j++) c[startC + j] += value * b[startB + j];
-    }
-
-    private static void addScaled(float value, float[] b, int startB, float[] c, int startC, int length) {
-        for (int j = 0; j < length; j++) c[startC + j] += value * b[startB + j];
-    }
-
-    private static void addScaled(long value, long[] b, int startB, long[] c, int startC, int length) {
-        for (int j = 0; j < length; j++) c[startC + j] += value * b[startB + j];
+        }
     }
 }

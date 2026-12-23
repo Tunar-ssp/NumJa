@@ -73,10 +73,23 @@ final class Reductions {
         return total / Math.max(0, length - ddof);
     }
 
+    // Four running totals at once: the CPU can do these additions side by side,
+    // while a single total would have to wait for every addition to finish.
     private static double sumOf(ndarray x, int start, int step, int length) {
-        double total = 0;
-        for (int i = 0; i < length; i++) total += x.readDouble(start + i * step);
-        return total;
+        double total0 = 0;
+        double total1 = 0;
+        double total2 = 0;
+        double total3 = 0;
+        int i = 0;
+        for (; i + 4 <= length; i += 4) {
+            int position = start + i * step;
+            total0 += x.readDouble(position);
+            total1 += x.readDouble(position + step);
+            total2 += x.readDouble(position + 2 * step);
+            total3 += x.readDouble(position + 3 * step);
+        }
+        for (; i < length; i++) total0 += x.readDouble(start + i * step);
+        return (total0 + total1) + (total2 + total3);
     }
 
     static void max(ndarray x, int start, int step, int length, ndarray out, int position) {
