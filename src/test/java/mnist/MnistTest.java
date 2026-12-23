@@ -1,15 +1,17 @@
 package mnist;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.zip.GZIPOutputStream;
-import numja.CoreJa;
-import numja.ndarray;
+import numja.nn.Dataset;
+import numja.np;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -29,28 +31,17 @@ class MnistTest {
 
     @Test
     void loadTestReadsTheTestFilesAndNotTheTrainingFiles() throws IOException {
-        MnistData test = MnistData.loadTest(folder);
-        assertEquals(2, test.size());
-        assertEquals(7, test.label(0));
-        assertEquals(4, test.label(1));
-        assertEquals(3, MnistData.loadTrain(folder).size());
+        assertTrue(np.arrayEqual(np.array(7, 4), MnistData.loadTest(folder).y));
+        assertTrue(np.arrayEqual(np.array(1, 1, 1), MnistData.loadTrain(folder).y));
     }
 
     @Test
-    void pixelsAreScaledToZeroToOneAndLabelsBecomeOneHot() throws IOException {
-        MnistData test = MnistData.loadTest(folder);
-        assertEquals(1.0, test.images(test.indexes(), 0, 2).get(1, 783));
-        ndarray targets = test.targets(test.indexes(), 0, 2);
-        assertEquals(1.0, targets.get(0, 7));
-        assertEquals(1.0, targets.get(1, 4));
-        assertEquals(2.0, targets.sum().item());
-    }
-
-    @Test
-    void countCorrectComparesPredictionsWithTheLabels() throws IOException {
-        CoreJa model = new CoreJa(MnistData.PIXELS, 4, MnistData.CLASSES);
-        model.b2.set(0, 7, 1e6); // this model always answers 7
-        assertEquals(1, EvaluateMnist.countCorrect(model, MnistData.loadTest(folder)));
+    void pixelsAreScaledToZeroToOne() throws IOException {
+        Dataset test = MnistData.loadTest(folder);
+        assertArrayEquals(new int[] {2, 784}, test.x.shape());
+        assertEquals(np.float32, test.x.dtype());
+        assertEquals(1.0, test.x.min().item());
+        assertEquals(10 / 255.0, MnistData.loadTrain(folder).x.max().item(), 1e-7);
     }
 
     @Test

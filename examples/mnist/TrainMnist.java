@@ -1,63 +1,55 @@
 package mnist;
 
 import java.io.IOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import numja.CoreJa;
-import numja.RandomGenerator;
-import numja.ndarray;
+import numja.nn.Adam;
+import numja.nn.CoreJa;
+import numja.nn.Dataset;
+import numja.nn.Dense;
+import numja.nn.Dropout;
+import numja.nn.Optimizer;
+import numja.nn.ReLU;
+import numja.nn.Sequential;
+import numja.np;
 
 public class TrainMnist {
     static final Path DATA_FOLDER = Path.of("data");
-    static final Path MODEL_FOLDER = Path.of("Model");
-    static final String MODEL_NAME = MODEL_FOLDER.resolve("mnist").toString();
-    static final int HIDDEN_SIZE = 256;
+    static final Path MODEL_FOLDER = Path.of("Model", "mnist");
+
+    static CoreJa newModel() {
+        return new CoreJa(new Sequential(
+            new Dense(MnistData.PIXELS, 256),
+            new ReLU(),
+            new Dropout(0.2),
+            Dense.xavier(256, MnistData.CLASSES)));
+    }
 
     public static void main(String[] args) throws IOException {
-        int epochs = 8;
-        int batchSize = 32;
-        double lr = 0.1;
-        double lrDecay = 0.75;
-        RandomGenerator rand = new RandomGenerator(42);
+        int epochs = 15;
+        int batchSize = 128;
+        double learningRateDecay = 0.8;
+        np.random.seed(42);
 
-        MnistData train = MnistData.loadTrain(DATA_FOLDER);
-        CoreJa model = new CoreJa(MnistData.PIXELS, HIDDEN_SIZE, MnistData.CLASSES, rand);
-        System.out.println("Training on " + train.size() + " images");
+        // 5,000 training images are only used to check the progress. The test set stays untouched.
+        Dataset[] parts = MnistData.loadTrain(DATA_FOLDER).split(5000, np.random);
+        Dataset training = parts[0];
+        Dataset validation = parts[1];
+        System.out.println("Training on " + training.size() + " images, checking on " + validation.size());
 
+        CoreJa model = newModel();
+        Optimizer optimizer = new Adam(0.002);
         long start = System.nanoTime();
         for (int epoch = 1; epoch <= epochs; epoch++) {
             long epochStart = System.nanoTime();
-            double loss = trainOneEpoch(model, train, batchSize, lr, rand);
-            System.out.printf("Epoch %d | average loss %.4f | learning rate %.5f | %.1f s%n",
-                epoch, loss, lr, (System.nanoTime() - epochStart) / 1e9);
-            lr *= lrDecay;
+            double loss = model.trainEpoch(training, batchSize, optimizer);
+            double seconds = (System.nanoTime() - epochStart) / 1e9;
+            System.out.printf("Epoch %2d | loss %.4f | validation accuracy %.2f%% | %.1f s%n",
+                epoch, loss, model.accuracy(validation) * 100, seconds);
+            optimizer.learningRate *= learningRateDecay;
         }
         System.out.printf("Total training time: %.1f s%n", (System.nanoTime() - start) / 1e9);
 
-        Files.createDirectories(MODEL_FOLDER);
-        model.save(MODEL_NAME);
+        model.save(MODEL_FOLDER);
         System.out.println("Saved the weights in " + MODEL_FOLDER);
-    }
-
-    // Shows every image to the network once, in random order. Returns the average loss.
-    static double trainOneEpoch(CoreJa model, MnistData data, int batchSize, double lr, RandomGenerator rand) {
-        ndarray shuffled = rand.permutation(data.size());
-        int[] order = new int[data.size()];
-        for (int i = 0; i < order.length; i++) {
-            order[i] = (int) shuffled.get(i);
-        }
-
-        double totalLoss = 0;
-        for (int start = 0; start < order.length; start += batchSize) {
-            int end = Math.min(start + batchSize, order.length);
-            ndarray images = data.images(order, start, end);
-            ndarray targets = data.targets(order, start, end);
-
-            ndarray probabilities = model.forward(images);
-            totalLoss += model.calculateLoss(probabilities, targets) * (end - start);
-            model.backward(probabilities.subtract(targets));
-            model.step(lr);
-        }
-        return totalLoss / order.length;
     }
 }

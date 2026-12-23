@@ -325,6 +325,36 @@ def printing():
     c.save("printing.tsv")
 
 
+def optimizers():
+    """Five steps of each optimizer, written out with the formulas from the papers."""
+    c = Cases()
+    start = np.array([[1.0, -2.0, 0.5]])
+    c.add_input("start", start)
+
+    def gradient(w):
+        return 2 * w * np.array([[1.0, 10.0, 0.1]])
+
+    w = start
+    for _ in range(5):
+        w = w - 0.01 * gradient(w)
+    c.write("sgd|start", w)
+
+    w, velocity = start, 0
+    for _ in range(5):
+        velocity = 0.9 * velocity + gradient(w)
+        w = w - 0.01 * velocity
+    c.write("momentum|start", w)
+
+    w, m, v = start, 0, 0
+    for t in range(1, 6):
+        g = gradient(w)
+        m = 0.9 * m + 0.1 * g
+        v = 0.999 * v + 0.001 * g**2
+        w = w - 0.01 * (m / (1 - 0.9**t)) / (np.sqrt(v / (1 - 0.999**t)) + 1e-8)
+    c.write("adam|start", w)
+    c.save("optimizers.tsv")
+
+
 def npy_files():
     """Files written by NumPy itself. The Java tests read them, and write the first ones again byte by byte."""
     folder = os.path.join(OUTPUT, "npy")
@@ -346,4 +376,5 @@ if __name__ == "__main__":
     arrays_core()
     arrays_syntax()
     printing()
+    optimizers()
     npy_files()

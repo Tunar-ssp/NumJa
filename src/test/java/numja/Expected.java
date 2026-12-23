@@ -19,9 +19,9 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DynamicTest;
 
 // Replays the cases that tools/make_expected.py calculated with real NumPy.
-final class Expected {
+public final class Expected {
     // arrays: the inputs of the case.   options: the other parts of its name, such as "1:3, :".
-    interface Operation {
+    public interface Operation {
         ndarray run(ndarray[] arrays, String[] options);
     }
 
@@ -43,7 +43,7 @@ final class Expected {
     }
 
     // One JUnit test per case in the file.
-    static Stream<DynamicTest> tests(String file, Map<String, Operation> operations) {
+    public static Stream<DynamicTest> tests(String file, Map<String, Operation> operations) {
         List<Line> lines = read(file);
         Map<String, ndarray> inputs = new HashMap<>();
         for (Line line : lines) {
@@ -76,7 +76,7 @@ final class Expected {
         assertSame(toArray(line), operation.run(arrays, options));
     }
 
-    static void assertSame(ndarray expected, ndarray actual) {
+    public static void assertSame(ndarray expected, ndarray actual) {
         assertEquals(expected.dtype(), actual.dtype());
         assertArrayEquals(expected.shape(), actual.shape(),
             "shape " + Shapes.format(expected.shape()) + " but was " + Shapes.format(actual.shape()));
