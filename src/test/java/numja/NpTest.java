@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Random;
 import numja.exceptions.InvalidShapeException;
 import numja.exceptions.InvalidSliceException;
 import numja.exceptions.OutOfBoundsException;
@@ -121,30 +120,10 @@ class NpTest {
     }
 
     @Test
-    void unsupportedSlicesGiveAClearError() {
+    void wrongSlicesGiveAClearError() {
         ndarray a = np.arange(12).reshape(3, 4);
-        InvalidSliceException step = assertThrows(InvalidSliceException.class, () -> a.get(":, ::2"));
-        assertTrue(step.getMessage().contains("steps are not supported yet"));
-
-        InvalidSliceException negative = assertThrows(InvalidSliceException.class, () -> a.get("-1, :"));
-        assertTrue(negative.getMessage().contains("negative indexes are not supported yet"));
-
-        assertThrows(InvalidSliceException.class, () -> a.get("x, :"));
-    }
-
-    // ---- randn ----
-
-    @Test
-    void randnHasMeanZeroAndStandardDeviationOne() {
-        ndarray a = np.randn(new Random(1), 200, 500);
-        double mean = a.mean().item();
-        double std = Math.sqrt(np.power(a.subtract(mean), 2).mean().item());
-        assertEquals(0.0, mean, 0.02);
-        assertEquals(1.0, std, 0.02);
-    }
-
-    @Test
-    void randnWithTheSameSeedGivesTheSameNumbers() {
-        assertEquals(np.randn(new Random(7), 2, 2).get(1, 1), np.randn(new Random(7), 2, 2).get(1, 1));
+        InvalidSliceException e = assertThrows(InvalidSliceException.class, () -> a.get("x, :"));
+        assertTrue(e.getMessage().contains("\"x\" is not a whole number"));
+        assertThrows(InvalidSliceException.class, () -> a.get("1:2:3:4"));
     }
 }

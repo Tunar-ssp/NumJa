@@ -3,8 +3,8 @@ package mnist;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Random;
 import numja.CoreJa;
+import numja.RandomGenerator;
 import numja.ndarray;
 
 public class TrainMnist {
@@ -18,7 +18,7 @@ public class TrainMnist {
         int batchSize = 32;
         double lr = 0.1;
         double lrDecay = 0.75;
-        Random rand = new Random(42);
+        RandomGenerator rand = new RandomGenerator(42);
 
         MnistData train = MnistData.loadTrain(DATA_FOLDER);
         CoreJa model = new CoreJa(MnistData.PIXELS, HIDDEN_SIZE, MnistData.CLASSES, rand);
@@ -40,9 +40,12 @@ public class TrainMnist {
     }
 
     // Shows every image to the network once, in random order. Returns the average loss.
-    static double trainOneEpoch(CoreJa model, MnistData data, int batchSize, double lr, Random rand) {
-        int[] order = data.indexes();
-        shuffle(order, rand);
+    static double trainOneEpoch(CoreJa model, MnistData data, int batchSize, double lr, RandomGenerator rand) {
+        ndarray shuffled = rand.permutation(data.size());
+        int[] order = new int[data.size()];
+        for (int i = 0; i < order.length; i++) {
+            order[i] = (int) shuffled.get(i);
+        }
 
         double totalLoss = 0;
         for (int start = 0; start < order.length; start += batchSize) {
@@ -56,15 +59,5 @@ public class TrainMnist {
             model.step(lr);
         }
         return totalLoss / order.length;
-    }
-
-    // Fisher-Yates: swap each item with a random one at or before it.
-    private static void shuffle(int[] items, Random rand) {
-        for (int i = items.length - 1; i > 0; i--) {
-            int j = rand.nextInt(i + 1);
-            int temp = items[i];
-            items[i] = items[j];
-            items[j] = temp;
-        }
     }
 }

@@ -5,7 +5,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Arrays;
-import java.util.Random;
 import numja.exceptions.InvalidShapeException;
 
 // A neural network with one hidden layer:
@@ -24,24 +23,24 @@ public class CoreJa {
     ndarray dW1, db1, dW2, db2;
 
     public CoreJa(int inputSize, int hiddenSize, int outputSize) {
-        this(inputSize, hiddenSize, outputSize, new Random());
+        this(inputSize, hiddenSize, outputSize, new RandomGenerator());
     }
 
-    // Pass new Random(seed) to start from the same weights every run.
-    public CoreJa(int inputSize, int hiddenSize, int outputSize, Random rand) {
+    // Pass new RandomGenerator(seed) to start from the same weights every run.
+    public CoreJa(int inputSize, int hiddenSize, int outputSize, RandomGenerator rand) {
         this.inputSize = inputSize;
         this.hiddenSize = hiddenSize;
         this.outputSize = outputSize;
         initializeWeights(rand);
     }
 
-    private void initializeWeights(Random rand) {
+    private void initializeWeights(RandomGenerator rand) {
         // He: relu turns about half of the values into 0, so the variance is 2/n instead of 1/n.
-        this.W1 = np.randn(rand, inputSize, hiddenSize).multiply(Math.sqrt(2.0 / inputSize));
+        this.W1 = rand.randn(inputSize, hiddenSize).multiply(Math.sqrt(2.0 / inputSize));
         this.b1 = np.zeros(1, hiddenSize);
 
         // Xavier: this layer is followed by softmax, not relu.
-        this.W2 = np.randn(rand, hiddenSize, outputSize).multiply(Math.sqrt(2.0 / (hiddenSize + outputSize)));
+        this.W2 = rand.randn(hiddenSize, outputSize).multiply(Math.sqrt(2.0 / (hiddenSize + outputSize)));
         this.b2 = np.zeros(1, outputSize);
     }
 
@@ -81,13 +80,14 @@ public class CoreJa {
 
         // dW2 = a1.T * error
         this.dW2 = np.dot(this.a1.transpose(), error);
-        this.db2 = sumRows(error);
+        // One bias is shared by every sample, so its gradient is the sum over the samples.
+        this.db2 = error.sum(0, true);
 
         // hidden_error = (error * W2.T) * relu_derivative(z1)
         ndarray hidden_error = np.dot(error, this.W2.transpose());
-        hidden_error = np.multiply(hidden_error, np.mask(this.a1, 0));
+        hidden_error = np.multiply(hidden_error, this.a1.gt(0));
         this.dW1 = np.dot(this.input_stored.transpose(), hidden_error);
-        this.db1 = sumRows(hidden_error);
+        this.db1 = hidden_error.sum(0, true);
     }
 
     public void step(double learningRate) {
@@ -98,36 +98,23 @@ public class CoreJa {
         this.b2 = this.b2.subtract(this.db2.multiply(learningRate));
     }
 
-    // One bias is shared by every sample, so its gradient is the sum over the samples.
-    private static ndarray sumRows(ndarray a) {
-        int rows = a.shape()[0];
-        int columns = a.shape()[1];
-        ndarray result = np.zeros(1, columns);
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < columns; j++) {
-                result.set(0, j, result.get(0, j) + a.get(i, j));
-            }
-        }
-        return result;
-    }
-
     public int predict(ndarray output) {
         return (int) np.argmax(output).itemLong();
     }
 
     public void save(String baseFilename) throws IOException {
-        np.save(this.W1, baseFilename + "_W1.njz");
-        np.save(this.b1, baseFilename + "_b1.njz");
-        np.save(this.W2, baseFilename + "_W2.njz");
-        np.save(this.b2, baseFilename + "_b2.njz");
+        np.save(baseFilename + "_W1.npy", this.W1);
+        np.save(baseFilename + "_b1.npy", this.b1);
+        np.save(baseFilename + "_W2.npy", this.W2);
+        np.save(baseFilename + "_b2.npy", this.b2);
     }
 
     public void load(String baseFilename) throws IOException {
         // Check all four files before changing the model, so a failed load leaves it as it was.
-        ndarray newW1 = loadWeights(baseFilename + "_W1.njz", inputSize, hiddenSize);
-        ndarray newB1 = loadWeights(baseFilename + "_b1.njz", 1, hiddenSize);
-        ndarray newW2 = loadWeights(baseFilename + "_W2.njz", hiddenSize, outputSize);
-        ndarray newB2 = loadWeights(baseFilename + "_b2.njz", 1, outputSize);
+        ndarray newW1 = loadWeights(baseFilename + "_W1.npy", inputSize, hiddenSize);
+        ndarray newB1 = loadWeights(baseFilename + "_b1.npy", 1, hiddenSize);
+        ndarray newW2 = loadWeights(baseFilename + "_W2.npy", hiddenSize, outputSize);
+        ndarray newB2 = loadWeights(baseFilename + "_b2.npy", 1, outputSize);
         this.W1 = newW1;
         this.b1 = newB1;
         this.W2 = newW2;

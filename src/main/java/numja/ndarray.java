@@ -175,6 +175,20 @@ public class ndarray {
         return SliceParser.slice(this, slice);
     }
 
+    // The elements where a bool array is true: a.get(a.gt(0)).
+    // With an array of whole numbers it picks those rows: a.get(np.array(2, 0)).
+    public ndarray get(ndarray maskOrIndexes) {
+        return Masks.get(this, maskOrIndexes);
+    }
+
+    public void set(ndarray mask, double value) {
+        Masks.set(this, mask, np.full(new int[0], value));
+    }
+
+    public void set(ndarray mask, ndarray values) {
+        Masks.set(this, mask, values);
+    }
+
     public void set(int[] index, double value) {
         checkWriteable();
         writeDouble(position(index), value);
@@ -341,28 +355,49 @@ public class ndarray {
         return (double[]) astype(DType.float64).data;
     }
 
-    //---------------------------Whole-array results----------------------
-    // Like NumPy scalars, these keep their dtype. Use item() to get a Java number.
+    //---------------------------Results along an axis----------------------
+    // Without an axis they use the whole array. Like NumPy scalars, the results keep their dtype.
+    // Use item() to get a Java number.
 
-    public ndarray max() {
-        return np.max(this);
-    }
+    public ndarray sum() { return np.sum(this); }
+    public ndarray sum(int axis) { return np.sum(this, axis); }
+    public ndarray sum(int axis, boolean keepdims) { return np.sum(this, axis, keepdims); }
 
-    public ndarray min() {
-        return np.min(this);
-    }
+    public ndarray mean() { return np.mean(this); }
+    public ndarray mean(int axis) { return np.mean(this, axis); }
+    public ndarray mean(int axis, boolean keepdims) { return np.mean(this, axis, keepdims); }
 
-    public ndarray sum() {
-        return np.sum(this);
-    }
+    public ndarray std() { return np.std(this); }
+    public ndarray std(int axis) { return np.std(this, axis); }
+    public ndarray std(int axis, boolean keepdims) { return np.std(this, axis, keepdims); }
 
-    public ndarray mean() {
-        return np.mean(this);
-    }
+    public ndarray var() { return np.var(this); }
+    public ndarray var(int axis) { return np.var(this, axis); }
+    public ndarray var(int axis, boolean keepdims) { return np.var(this, axis, keepdims); }
 
-    public ndarray argmax() {
-        return np.argmax(this);
-    }
+    public ndarray max() { return np.max(this); }
+    public ndarray max(int axis) { return np.max(this, axis); }
+    public ndarray max(int axis, boolean keepdims) { return np.max(this, axis, keepdims); }
+
+    public ndarray min() { return np.min(this); }
+    public ndarray min(int axis) { return np.min(this, axis); }
+    public ndarray min(int axis, boolean keepdims) { return np.min(this, axis, keepdims); }
+
+    public ndarray argmax() { return np.argmax(this); }
+    public ndarray argmax(int axis) { return np.argmax(this, axis); }
+    public ndarray argmax(int axis, boolean keepdims) { return np.argmax(this, axis, keepdims); }
+
+    public ndarray argmin() { return np.argmin(this); }
+    public ndarray argmin(int axis) { return np.argmin(this, axis); }
+    public ndarray argmin(int axis, boolean keepdims) { return np.argmin(this, axis, keepdims); }
+
+    public ndarray any() { return np.any(this); }
+    public ndarray any(int axis) { return np.any(this, axis); }
+    public ndarray any(int axis, boolean keepdims) { return np.any(this, axis, keepdims); }
+
+    public ndarray all() { return np.all(this); }
+    public ndarray all(int axis) { return np.all(this, axis); }
+    public ndarray all(int axis, boolean keepdims) { return np.all(this, axis, keepdims); }
 
     //---------------------------Bridges----------------------
     // The long versions are used for whole numbers, so an int array + 1 stays an int array.
@@ -387,18 +422,53 @@ public class ndarray {
     public ndarray power(double val) { return np.power(this, val); }
     public ndarray power(long val) { return np.power(this, val); }
 
+    // Short names
+    public ndarray sub(ndarray val) { return subtract(val); }
+    public ndarray sub(double val) { return subtract(val); }
+    public ndarray sub(long val) { return subtract(val); }
+    public ndarray mul(ndarray val) { return multiply(val); }
+    public ndarray mul(double val) { return multiply(val); }
+    public ndarray mul(long val) { return multiply(val); }
+    public ndarray div(ndarray val) { return divide(val); }
+    public ndarray div(double val) { return divide(val); }
+    public ndarray div(long val) { return divide(val); }
+
+    // Comparisons give bool arrays
+    public ndarray gt(ndarray val) { return Elementwise.compare(CompareOp.GREATER, this, val); }
+    public ndarray gt(double val) { return gt(Elementwise.scalarFor(this, val)); }
+    public ndarray gt(long val) { return gt(Elementwise.scalarFor(this, val)); }
+    public ndarray ge(ndarray val) { return Elementwise.compare(CompareOp.GREATER_EQUAL, this, val); }
+    public ndarray ge(double val) { return ge(Elementwise.scalarFor(this, val)); }
+    public ndarray ge(long val) { return ge(Elementwise.scalarFor(this, val)); }
+    public ndarray lt(ndarray val) { return Elementwise.compare(CompareOp.LESS, this, val); }
+    public ndarray lt(double val) { return lt(Elementwise.scalarFor(this, val)); }
+    public ndarray lt(long val) { return lt(Elementwise.scalarFor(this, val)); }
+    public ndarray le(ndarray val) { return Elementwise.compare(CompareOp.LESS_EQUAL, this, val); }
+    public ndarray le(double val) { return le(Elementwise.scalarFor(this, val)); }
+    public ndarray le(long val) { return le(Elementwise.scalarFor(this, val)); }
+    public ndarray eq(ndarray val) { return Elementwise.compare(CompareOp.EQUAL, this, val); }
+    public ndarray eq(double val) { return eq(Elementwise.scalarFor(this, val)); }
+    public ndarray eq(long val) { return eq(Elementwise.scalarFor(this, val)); }
+    public ndarray ne(ndarray val) { return Elementwise.compare(CompareOp.NOT_EQUAL, this, val); }
+    public ndarray ne(double val) { return ne(Elementwise.scalarFor(this, val)); }
+    public ndarray ne(long val) { return ne(Elementwise.scalarFor(this, val)); }
+    public ndarray and(ndarray val) { return np.logicalAnd(this, val); }
+    public ndarray or(ndarray val) { return np.logicalOr(this, val); }
+    public ndarray not() { return np.logicalNot(this); }
+
+    public ndarray squeeze() { return np.squeeze(this); }
+    public ndarray squeeze(int axis) { return np.squeeze(this, axis); }
+    public ndarray clip(double min, double max) { return np.clip(this, min, max); }
+    public ndarray clip(long min, long max) { return np.clip(this, min, max); }
+    public ndarray argsort() { return np.argsort(this); }
+    public ndarray argsort(int axis) { return np.argsort(this, axis); }
+
     public ndarray dot(ndarray other) { return np.dot(this, other); }
 
     //---------------------------Printing----------------------
 
     @Override
     public String toString() {
-        if (shape.length == 0) return dtype.isFloat() ? "" + readDouble(offset) : "" + readLong(offset);
-        StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < shape[0]; i++) {
-            if (i > 0) sb.append(shape.length == 1 ? " " : "\n ");
-            sb.append(select(0, i).toString().replace("\n", "\n "));
-        }
-        return sb.append("]").toString();
+        return Printer.print(this);
     }
 }

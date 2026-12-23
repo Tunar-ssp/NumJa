@@ -21,20 +21,38 @@ final class Elementwise {
 
     // Scalars are "weak" like in NumPy: they follow the array's dtype when they can.
     // float32 array * 2.5 stays float32, but int64 array * 2.5 must become float64.
-    static ndarray binary(BinaryOp op, ndarray a, double scalar, boolean scalarFirst) {
-        DType type = a.dtype().toFloat();
-        ndarray b = np.full(new int[0], scalar, type);
-        return scalarFirst ? compute(op, b, a, type) : compute(op, a, b, type);
+    static ndarray scalarFor(ndarray a, double scalar) {
+        return np.full(new int[0], scalar, a.dtype().toFloat());
     }
 
-    static ndarray binary(BinaryOp op, ndarray a, long scalar, boolean scalarFirst) {
-        DType type = a.dtype() == DType.bool ? DType.int64 : a.dtype();
-        if (type == DType.int32 && scalar != (int) scalar) {
+    static ndarray scalarFor(ndarray a, long scalar) {
+        if (a.dtype() == DType.int32 && scalar != (int) scalar) {
             throw new InvalidDTypeException(scalar + " does not fit in int32");
         }
-        if (op == BinaryOp.DIVIDE) type = type.toFloat();
-        ndarray b = np.full(new int[0], scalar);
-        return scalarFirst ? compute(op, b, a, type) : compute(op, a, b, type);
+        ndarray value = np.full(new int[0], scalar);
+        return a.dtype() == DType.bool ? value : value.cast(a.dtype());
+    }
+
+    static ndarray compare(CompareOp op, ndarray a, ndarray b) {
+        DType type = DType.promote(a.dtype(), b.dtype());
+        int[] shape = Shapes.broadcast(a.shape, b.shape);
+        ndarray x = a.cast(type).broadcastTo(shape);
+        ndarray y = b.cast(type).broadcastTo(shape);
+        ndarray out = new ndarray(DType.bool, shape);
+        boolean[] z = (boolean[]) out.data;
+        int length = Loops.rowLength(shape);
+        int stepX = Loops.rowStep(x);
+        int stepY = Loops.rowStep(y);
+        Loops.forEachRow(shape, p -> {
+            for (int i = 0; i < length; i++) {
+                int placeX = p[0] + i * stepX;
+                int placeY = p[1] + i * stepY;
+                z[p[2] + i] = type.isFloat()
+                    ? op.test(x.readDouble(placeX), y.readDouble(placeY))
+                    : op.test(x.readLong(placeX), y.readLong(placeY));
+            }
+        }, x, y, out);
+        return out;
     }
 
     private static ndarray compute(BinaryOp op, ndarray a, ndarray b, DType type) {

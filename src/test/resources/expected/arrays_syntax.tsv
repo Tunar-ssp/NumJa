@@ -1,0 +1,1371 @@
+in|a	int64	2,3,4	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+in|b	float64	4,5	0.6 -1.6 -1.2 -7.3 5.4 3.4 -1.0 2.3 0.8 -1.7 2.9 -0.9 -1.0 -2.4 1.4 -0.3 1.6 -1.8 0.4 -2.7
+in|ties	int64	5,6	1 1 2 2 2 3 3 3 3 1 3 3 0 1 2 2 2 0 1 0 3 0 1 3 2 2 1 3 2 2
+in|f32	float32	3,4	0.2800000011920929 -0.17000000178813934 0.8700000047683716 -1.1299999952316284 -0.41999998688697815 0.23999999463558197 1.7999999523162842 -0.7599999904632568 -1.0800000429153442 -0.5600000023841858 0.9700000286102295 -0.23999999463558197
+in|i32	int32	3,4	-8 -6 -5 -8 0 -9 0 3 1 -1 -5 7
+in|flags	bool	2,3	True False True True True True
+in|nans	float64	2,3	1.0 nan 3.0 -inf 0.0 inf
+in|line	int64	10	0 1 2 3 4 5 6 7 8 9
+in|one	float64	1,1,1	5.0
+in|empty	float64	0,3	
+in|scalar	float64		2.5
+slice|line|1	int64		1
+slice|line|-1	int64		9
+slice|line|:	int64	10	0 1 2 3 4 5 6 7 8 9
+slice|line|::2	int64	5	0 2 4 6 8
+slice|line|::-1	int64	10	9 8 7 6 5 4 3 2 1 0
+slice|line|1:3	int64	2	1 2
+slice|line|-2:	int64	2	8 9
+slice|line|:-1	int64	9	0 1 2 3 4 5 6 7 8
+slice|line|1::2	int64	5	1 3 5 7 9
+slice|line|8:2:-2	int64	3	8 6 4
+slice|line|-1:-4:-1	int64	3	9 8 7
+slice|line|20:	int64	0	
+slice|line|:20	int64	10	0 1 2 3 4 5 6 7 8 9
+slice|line|-20:3	int64	3	0 1 2
+slice|line|20::-1	int64	10	9 8 7 6 5 4 3 2 1 0
+slice|line|:-20:-1	int64	10	9 8 7 6 5 4 3 2 1 0
+slice|line|5:2	int64	0	
+slice|line|2:5:-1	int64	0	
+slice|line|::100	int64	1	0
+slice|line|::-100	int64	1	9
+slice|line|...	int64	10	0 1 2 3 4 5 6 7 8 9
+slice|line|0:0	int64	0	
+slice|line|10	error		
+slice|line|-11	error		
+slice|line|::0	error		
+slice|a|1:3, :, -1	int64	1,3	15 19 23
+slice|a|0, ...	int64	3,4	0 1 2 3 4 5 6 7 8 9 10 11
+slice|a|..., 0	int64	2,3	0 4 8 12 16 20
+slice|a|..., ::-1	int64	2,3,4	3 2 1 0 7 6 5 4 11 10 9 8 15 14 13 12 19 18 17 16 23 22 21 20
+slice|a|1, ..., 2	int64	3	14 18 22
+slice|a|:, 1	int64	2,4	4 5 6 7 16 17 18 19
+slice|a|::-1, ::-1, ::-1	int64	2,3,4	23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0
+slice|a|-1, -1, -1	int64		23
+slice|a|0, 1:, ::2	int64	2,2	4 6 8 10
+slice|a|1, 1, 1, ...	int64		17
+slice|a|..., 1, 1, 1	int64		17
+slice|a|0,	int64	3,4	0 1 2 3 4 5 6 7 8 9 10 11
+slice|a|0, 0, 0, 0	error		
+slice|a|..., ...	error		
+slice|a|5	error		
+slice|a|:, 3	error		
+slice|a|:, 5:, :	int64	2,0,4	
+slice|scalar|...	float64		2.5
+slice|scalar|0	error		
+slice|empty|::-1	float64	0,3	
+slice|empty|0	error		
+set|a|0, :	int64	2,3,4	5 5 5 5 5 5 5 5 5 5 5 5 12 13 14 15 16 17 18 19 20 21 22 23
+set|a|::-1	int64	2,3,4	5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5
+set|a|..., -1	int64	2,3,4	0 1 2 5 4 5 6 5 8 9 10 5 12 13 14 5 16 17 18 5 20 21 22 5
+set|a|1, 1, 1	int64	2,3,4	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 5 18 19 20 21 22 23
+set|a|:, ::2, 1:3	int64	2,3,4	0 5 5 3 4 5 6 7 8 5 5 11 12 5 5 15 16 17 18 19 20 5 5 23
+set_reversed|line	int64	10	9 8 7 6 5 4 3 2 1 0
+gt|nans|nans	bool	2,3	False False False False False False
+gt|f32|i32	bool	3,4	True True True True False True True False False True True False
+gt|a|line	error		
+gt_zero|a	bool	2,3,4	False True True True True True True True True True True True True True True True True True True True True True True True
+gt_half|a	bool	2,3,4	False True True True True True True True True True True True True True True True True True True True True True True True
+gt_zero|b	bool	4,5	True False False False True True False True True False True False False False True False True False True False
+gt_half|b	bool	4,5	True False False False True True False True True False True False False False True False True False False False
+gt_zero|f32	bool	3,4	True False True False False True True False False False True False
+gt_half|f32	bool	3,4	False False True False False False True False False False True False
+gt_zero|i32	bool	3,4	False False False False False False False True True False False True
+gt_half|i32	bool	3,4	False False False False False False False True True False False True
+gt_zero|flags	bool	2,3	True False True True True True
+gt_half|flags	bool	2,3	True False True True True True
+gt_zero|nans	bool	2,3	True False True False False True
+gt_half|nans	bool	2,3	True False True False False True
+gt_zero|empty	bool	0,3	
+gt_half|empty	bool	0,3	
+ge|nans|nans	bool	2,3	True False True True True True
+ge|f32|i32	bool	3,4	True True True True False True True False False True True False
+ge|a|line	error		
+ge_zero|a	bool	2,3,4	True True True True True True True True True True True True True True True True True True True True True True True True
+ge_half|a	bool	2,3,4	False True True True True True True True True True True True True True True True True True True True True True True True
+ge_zero|b	bool	4,5	True False False False True True False True True False True False False False True False True False True False
+ge_half|b	bool	4,5	True False False False True True False True True False True False False False True False True False False False
+ge_zero|f32	bool	3,4	True False True False False True True False False False True False
+ge_half|f32	bool	3,4	False False True False False False True False False False True False
+ge_zero|i32	bool	3,4	False False False False True False True True True False False True
+ge_half|i32	bool	3,4	False False False False False False False True True False False True
+ge_zero|flags	bool	2,3	True True True True True True
+ge_half|flags	bool	2,3	True False True True True True
+ge_zero|nans	bool	2,3	True False True False True True
+ge_half|nans	bool	2,3	True False True False False True
+ge_zero|empty	bool	0,3	
+ge_half|empty	bool	0,3	
+lt|nans|nans	bool	2,3	False False False False False False
+lt|f32|i32	bool	3,4	False False False False True False False True True False False True
+lt|a|line	error		
+lt_zero|a	bool	2,3,4	False False False False False False False False False False False False False False False False False False False False False False False False
+lt_half|a	bool	2,3,4	True False False False False False False False False False False False False False False False False False False False False False False False
+lt_zero|b	bool	4,5	False True True True False False True False False True False True True True False True False True False True
+lt_half|b	bool	4,5	False True True True False False True False False True False True True True False True False True True True
+lt_zero|f32	bool	3,4	False True False True True False False True True True False True
+lt_half|f32	bool	3,4	True True False True True True False True True True False True
+lt_zero|i32	bool	3,4	True True True True False True False False False True True False
+lt_half|i32	bool	3,4	True True True True True True True False False True True False
+lt_zero|flags	bool	2,3	False False False False False False
+lt_half|flags	bool	2,3	False True False False False False
+lt_zero|nans	bool	2,3	False False False True False False
+lt_half|nans	bool	2,3	False False False True True False
+lt_zero|empty	bool	0,3	
+lt_half|empty	bool	0,3	
+le|nans|nans	bool	2,3	True False True True True True
+le|f32|i32	bool	3,4	False False False False True False False True True False False True
+le|a|line	error		
+le_zero|a	bool	2,3,4	True False False False False False False False False False False False False False False False False False False False False False False False
+le_half|a	bool	2,3,4	True False False False False False False False False False False False False False False False False False False False False False False False
+le_zero|b	bool	4,5	False True True True False False True False False True False True True True False True False True False True
+le_half|b	bool	4,5	False True True True False False True False False True False True True True False True False True True True
+le_zero|f32	bool	3,4	False True False True True False False True True True False True
+le_half|f32	bool	3,4	True True False True True True False True True True False True
+le_zero|i32	bool	3,4	True True True True True True True False False True True False
+le_half|i32	bool	3,4	True True True True True True True False False True True False
+le_zero|flags	bool	2,3	False True False False False False
+le_half|flags	bool	2,3	False True False False False False
+le_zero|nans	bool	2,3	False False False True True False
+le_half|nans	bool	2,3	False False False True True False
+le_zero|empty	bool	0,3	
+le_half|empty	bool	0,3	
+eq|nans|nans	bool	2,3	True False True True True True
+eq|f32|i32	bool	3,4	False False False False False False False False False False False False
+eq|a|line	error		
+eq_zero|a	bool	2,3,4	True False False False False False False False False False False False False False False False False False False False False False False False
+eq_half|a	bool	2,3,4	False False False False False False False False False False False False False False False False False False False False False False False False
+eq_zero|b	bool	4,5	False False False False False False False False False False False False False False False False False False False False
+eq_half|b	bool	4,5	False False False False False False False False False False False False False False False False False False False False
+eq_zero|f32	bool	3,4	False False False False False False False False False False False False
+eq_half|f32	bool	3,4	False False False False False False False False False False False False
+eq_zero|i32	bool	3,4	False False False False True False True False False False False False
+eq_half|i32	bool	3,4	False False False False False False False False False False False False
+eq_zero|flags	bool	2,3	False True False False False False
+eq_half|flags	bool	2,3	False False False False False False
+eq_zero|nans	bool	2,3	False False False False True False
+eq_half|nans	bool	2,3	False False False False False False
+eq_zero|empty	bool	0,3	
+eq_half|empty	bool	0,3	
+ne|nans|nans	bool	2,3	False True False False False False
+ne|f32|i32	bool	3,4	True True True True True True True True True True True True
+ne|a|line	error		
+ne_zero|a	bool	2,3,4	False True True True True True True True True True True True True True True True True True True True True True True True
+ne_half|a	bool	2,3,4	True True True True True True True True True True True True True True True True True True True True True True True True
+ne_zero|b	bool	4,5	True True True True True True True True True True True True True True True True True True True True
+ne_half|b	bool	4,5	True True True True True True True True True True True True True True True True True True True True
+ne_zero|f32	bool	3,4	True True True True True True True True True True True True
+ne_half|f32	bool	3,4	True True True True True True True True True True True True
+ne_zero|i32	bool	3,4	True True True True False True False True True True True True
+ne_half|i32	bool	3,4	True True True True True True True True True True True True
+ne_zero|flags	bool	2,3	True False True True True True
+ne_half|flags	bool	2,3	True True True True True True
+ne_zero|nans	bool	2,3	True True True True False True
+ne_half|nans	bool	2,3	True True True True True True
+ne_zero|empty	bool	0,3	
+ne_half|empty	bool	0,3	
+mask_positive|a	int64	23	1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+mask_none|a	int64	0	
+where_positive|a	int64	2,3,4	-1 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+where_float|a	float64	2,3,4	0.0 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5
+set_mask|a	int64	2,3,4	0 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9
+mask_positive|b	float64	9	0.6 5.4 3.4 2.3 0.8 2.9 1.4 1.6 0.4
+mask_none|b	float64	0	
+where_positive|b	float64	4,5	0.6 -1.0 -1.0 -1.0 5.4 3.4 -1.0 2.3 0.8 -1.0 2.9 -1.0 -1.0 -1.0 1.4 -1.0 1.6 -1.0 0.4 -1.0
+where_float|b	float64	4,5	0.5 -1.6 -1.2 -7.3 0.5 0.5 -1.0 0.5 0.5 -1.7 0.5 -0.9 -1.0 -2.4 0.5 -0.3 0.5 -1.8 0.5 -2.7
+set_mask|b	float64	4,5	9.0 -1.6 -1.2 -7.3 9.0 9.0 -1.0 9.0 9.0 -1.7 9.0 -0.9 -1.0 -2.4 9.0 -0.3 9.0 -1.8 9.0 -2.7
+mask_positive|f32	float32	5	0.2800000011920929 0.8700000047683716 0.23999999463558197 1.7999999523162842 0.9700000286102295
+mask_none|f32	float32	0	
+where_positive|f32	float32	3,4	0.2800000011920929 -1.0 0.8700000047683716 -1.0 -1.0 0.23999999463558197 1.7999999523162842 -1.0 -1.0 -1.0 0.9700000286102295 -1.0
+where_float|f32	float32	3,4	0.5 -0.17000000178813934 0.5 -1.1299999952316284 -0.41999998688697815 0.5 0.5 -0.7599999904632568 -1.0800000429153442 -0.5600000023841858 0.5 -0.23999999463558197
+set_mask|f32	float32	3,4	9.0 -0.17000000178813934 9.0 -1.1299999952316284 -0.41999998688697815 9.0 9.0 -0.7599999904632568 -1.0800000429153442 -0.5600000023841858 9.0 -0.23999999463558197
+mask_positive|i32	int32	3	3 1 7
+mask_none|i32	int32	0	
+where_positive|i32	int32	3,4	-1 -1 -1 -1 -1 -1 -1 3 1 -1 -1 7
+where_float|i32	float64	3,4	-8.0 -6.0 -5.0 -8.0 0.0 -9.0 0.0 0.5 0.5 -1.0 -5.0 0.5
+set_mask|i32	int32	3,4	-8 -6 -5 -8 0 -9 0 9 9 -1 -5 9
+mask_positive|nans	float64	3	1.0 3.0 inf
+mask_none|nans	float64	1	nan
+where_positive|nans	float64	2,3	1.0 -1.0 3.0 -1.0 -1.0 inf
+where_float|nans	float64	2,3	0.5 nan 0.5 -inf 0.0 0.5
+set_mask|nans	float64	2,3	9.0 nan 9.0 -inf 0.0 9.0
+mask_positive|empty	float64	0	
+mask_none|empty	float64	0	
+where_positive|empty	float64	0,3	
+where_float|empty	float64	0,3	
+set_mask|empty	float64	0,3	
+in|rows	bool	2	True False
+in|rows3	bool	3	True False True
+mask|a|rows	int64	1,3,4	0 1 2 3 4 5 6 7 8 9 10 11
+mask|a|rows3	error		
+mask|a|flags	int64	5,4	0 1 2 3 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+in|picks	int64	2,2	1 0 -1 1
+in|bad_picks	int64	1	7
+mask|a|picks	int64	2,2,3,4	12 13 14 15 16 17 18 19 20 21 22 23 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 12 13 14 15 16 17 18 19 20 21 22 23
+mask|a|bad_picks	error		
+where|flags|rows3|nans	float64	2,3	1.0 nan 1.0 1.0 0.0 1.0
+where|flags|line|nans	error		
+and|flags|rows3	bool	2,3	True False True True False True
+or|flags|rows3	bool	2,3	True False True True True True
+not|flags	bool	2,3	False True False False False False
+sum|a	int64		276
+sum|a|0	int64	3,4	12 14 16 18 20 22 24 26 28 30 32 34
+sum_keepdims|a|0	int64	1,3,4	12 14 16 18 20 22 24 26 28 30 32 34
+sum|a|1	int64	2,4	12 15 18 21 48 51 54 57
+sum_keepdims|a|1	int64	2,1,4	12 15 18 21 48 51 54 57
+sum|a|2	int64	2,3	6 22 38 54 70 86
+sum_keepdims|a|2	int64	2,3,1	6 22 38 54 70 86
+sum|a|-1	int64	2,3	6 22 38 54 70 86
+sum_keepdims|a|-1	int64	2,3,1	6 22 38 54 70 86
+sum|a|-3	int64	3,4	12 14 16 18 20 22 24 26 28 30 32 34
+sum_keepdims|a|-3	int64	1,3,4	12 14 16 18 20 22 24 26 28 30 32 34
+sum|b	float64		-3.0999999999999988
+sum|b|0	float64	5	6.6000000000000005 -1.9 -1.7000000000000002 -8.5 2.3999999999999995
+sum_keepdims|b|0	float64	1,5	6.6000000000000005 -1.9 -1.7000000000000002 -8.5 2.3999999999999995
+sum|b|1	float64	4	-4.1 3.799999999999999 0.0 -2.8000000000000003
+sum_keepdims|b|1	float64	4,1	-4.1 3.799999999999999 0.0 -2.8000000000000003
+sum|b|2	error		
+sum_keepdims|b|2	error		
+sum|b|-1	float64	4	-4.1 3.799999999999999 0.0 -2.8000000000000003
+sum_keepdims|b|-1	float64	4,1	-4.1 3.799999999999999 0.0 -2.8000000000000003
+sum|b|-3	error		
+sum_keepdims|b|-3	error		
+sum|ties	int64		54
+sum|ties|0	int64	6	7 7 11 8 10 11
+sum_keepdims|ties|0	int64	1,6	7 7 11 8 10 11
+sum|ties|1	int64	5	11 16 7 8 12
+sum_keepdims|ties|1	int64	5,1	11 16 7 8 12
+sum|ties|2	error		
+sum_keepdims|ties|2	error		
+sum|ties|-1	int64	5	11 16 7 8 12
+sum_keepdims|ties|-1	int64	5,1	11 16 7 8 12
+sum|ties|-3	error		
+sum_keepdims|ties|-3	error		
+sum|f32	float32		-0.20000003278255463
+sum|f32|0	float32	4	-1.2200000286102295 -0.49000000953674316 3.640000104904175 -2.129999876022339
+sum_keepdims|f32|0	float32	1,4	-1.2200000286102295 -0.49000000953674316 3.640000104904175 -2.129999876022339
+sum|f32|1	float32	3	-0.1499999761581421 0.8600000143051147 -0.9100000858306885
+sum_keepdims|f32|1	float32	3,1	-0.1499999761581421 0.8600000143051147 -0.9100000858306885
+sum|f32|2	error		
+sum_keepdims|f32|2	error		
+sum|f32|-1	float32	3	-0.1499999761581421 0.8600000143051147 -0.9100000858306885
+sum_keepdims|f32|-1	float32	3,1	-0.1499999761581421 0.8600000143051147 -0.9100000858306885
+sum|f32|-3	error		
+sum_keepdims|f32|-3	error		
+sum|i32	int64		-31
+sum|i32|0	int64	4	-7 -16 -10 2
+sum_keepdims|i32|0	int64	1,4	-7 -16 -10 2
+sum|i32|1	int64	3	-27 -6 2
+sum_keepdims|i32|1	int64	3,1	-27 -6 2
+sum|i32|2	error		
+sum_keepdims|i32|2	error		
+sum|i32|-1	int64	3	-27 -6 2
+sum_keepdims|i32|-1	int64	3,1	-27 -6 2
+sum|i32|-3	error		
+sum_keepdims|i32|-3	error		
+sum|flags	int64		5
+sum|flags|0	int64	3	2 1 2
+sum_keepdims|flags|0	int64	1,3	2 1 2
+sum|flags|1	int64	2	2 3
+sum_keepdims|flags|1	int64	2,1	2 3
+sum|flags|2	error		
+sum_keepdims|flags|2	error		
+sum|flags|-1	int64	2	2 3
+sum_keepdims|flags|-1	int64	2,1	2 3
+sum|flags|-3	error		
+sum_keepdims|flags|-3	error		
+sum|nans	float64		nan
+sum|nans|0	float64	3	-inf nan inf
+sum_keepdims|nans|0	float64	1,3	-inf nan inf
+sum|nans|1	float64	2	nan nan
+sum_keepdims|nans|1	float64	2,1	nan nan
+sum|nans|2	error		
+sum_keepdims|nans|2	error		
+sum|nans|-1	float64	2	nan nan
+sum_keepdims|nans|-1	float64	2,1	nan nan
+sum|nans|-3	error		
+sum_keepdims|nans|-3	error		
+sum|one	float64		5.0
+sum|one|0	float64	1,1	5.0
+sum_keepdims|one|0	float64	1,1,1	5.0
+sum|one|1	float64	1,1	5.0
+sum_keepdims|one|1	float64	1,1,1	5.0
+sum|one|2	float64	1,1	5.0
+sum_keepdims|one|2	float64	1,1,1	5.0
+sum|one|-1	float64	1,1	5.0
+sum_keepdims|one|-1	float64	1,1,1	5.0
+sum|one|-3	float64	1,1	5.0
+sum_keepdims|one|-3	float64	1,1,1	5.0
+sum|empty	float64		0.0
+sum|empty|0	float64	3	0.0 0.0 0.0
+sum_keepdims|empty|0	float64	1,3	0.0 0.0 0.0
+sum|empty|1	float64	0	
+sum_keepdims|empty|1	float64	0,1	
+sum|empty|2	error		
+sum_keepdims|empty|2	error		
+sum|empty|-1	float64	0	
+sum_keepdims|empty|-1	float64	0,1	
+sum|empty|-3	error		
+sum_keepdims|empty|-3	error		
+sum|scalar	float64		2.5
+sum_of_transposed|a|1	int64	4,2	12 48 15 51 18 54 21 57
+mean|a	float64		11.5
+mean|a|0	float64	3,4	6.0 7.0 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0 16.0 17.0
+mean_keepdims|a|0	float64	1,3,4	6.0 7.0 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0 16.0 17.0
+mean|a|1	float64	2,4	4.0 5.0 6.0 7.0 16.0 17.0 18.0 19.0
+mean_keepdims|a|1	float64	2,1,4	4.0 5.0 6.0 7.0 16.0 17.0 18.0 19.0
+mean|a|2	float64	2,3	1.5 5.5 9.5 13.5 17.5 21.5
+mean_keepdims|a|2	float64	2,3,1	1.5 5.5 9.5 13.5 17.5 21.5
+mean|a|-1	float64	2,3	1.5 5.5 9.5 13.5 17.5 21.5
+mean_keepdims|a|-1	float64	2,3,1	1.5 5.5 9.5 13.5 17.5 21.5
+mean|a|-3	float64	3,4	6.0 7.0 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0 16.0 17.0
+mean_keepdims|a|-3	float64	1,3,4	6.0 7.0 8.0 9.0 10.0 11.0 12.0 13.0 14.0 15.0 16.0 17.0
+mean|b	float64		-0.15499999999999994
+mean|b|0	float64	5	1.6500000000000001 -0.475 -0.42500000000000004 -2.125 0.5999999999999999
+mean_keepdims|b|0	float64	1,5	1.6500000000000001 -0.475 -0.42500000000000004 -2.125 0.5999999999999999
+mean|b|1	float64	4	-0.82 0.7599999999999998 0.0 -0.56
+mean_keepdims|b|1	float64	4,1	-0.82 0.7599999999999998 0.0 -0.56
+mean|b|2	error		
+mean_keepdims|b|2	error		
+mean|b|-1	float64	4	-0.82 0.7599999999999998 0.0 -0.56
+mean_keepdims|b|-1	float64	4,1	-0.82 0.7599999999999998 0.0 -0.56
+mean|b|-3	error		
+mean_keepdims|b|-3	error		
+mean|ties	float64		1.8
+mean|ties|0	float64	6	1.4 1.4 2.2 1.6 2.0 2.2
+mean_keepdims|ties|0	float64	1,6	1.4 1.4 2.2 1.6 2.0 2.2
+mean|ties|1	float64	5	1.8333333333333333 2.6666666666666665 1.1666666666666667 1.3333333333333333 2.0
+mean_keepdims|ties|1	float64	5,1	1.8333333333333333 2.6666666666666665 1.1666666666666667 1.3333333333333333 2.0
+mean|ties|2	error		
+mean_keepdims|ties|2	error		
+mean|ties|-1	float64	5	1.8333333333333333 2.6666666666666665 1.1666666666666667 1.3333333333333333 2.0
+mean_keepdims|ties|-1	float64	5,1	1.8333333333333333 2.6666666666666665 1.1666666666666667 1.3333333333333333 2.0
+mean|ties|-3	error		
+mean_keepdims|ties|-3	error		
+mean|f32	float32		-0.01666666939854622
+mean|f32|0	float32	4	-0.40666666626930237 -0.16333334147930145 1.2133333683013916 -0.7099999785423279
+mean_keepdims|f32|0	float32	1,4	-0.40666666626930237 -0.16333334147930145 1.2133333683013916 -0.7099999785423279
+mean|f32|1	float32	3	-0.03749999403953552 0.2150000035762787 -0.22750002145767212
+mean_keepdims|f32|1	float32	3,1	-0.03749999403953552 0.2150000035762787 -0.22750002145767212
+mean|f32|2	error		
+mean_keepdims|f32|2	error		
+mean|f32|-1	float32	3	-0.03749999403953552 0.2150000035762787 -0.22750002145767212
+mean_keepdims|f32|-1	float32	3,1	-0.03749999403953552 0.2150000035762787 -0.22750002145767212
+mean|f32|-3	error		
+mean_keepdims|f32|-3	error		
+mean|i32	float64		-2.5833333333333335
+mean|i32|0	float64	4	-2.3333333333333335 -5.333333333333333 -3.3333333333333335 0.6666666666666666
+mean_keepdims|i32|0	float64	1,4	-2.3333333333333335 -5.333333333333333 -3.3333333333333335 0.6666666666666666
+mean|i32|1	float64	3	-6.75 -1.5 0.5
+mean_keepdims|i32|1	float64	3,1	-6.75 -1.5 0.5
+mean|i32|2	error		
+mean_keepdims|i32|2	error		
+mean|i32|-1	float64	3	-6.75 -1.5 0.5
+mean_keepdims|i32|-1	float64	3,1	-6.75 -1.5 0.5
+mean|i32|-3	error		
+mean_keepdims|i32|-3	error		
+mean|flags	float64		0.8333333333333334
+mean|flags|0	float64	3	1.0 0.5 1.0
+mean_keepdims|flags|0	float64	1,3	1.0 0.5 1.0
+mean|flags|1	float64	2	0.6666666666666666 1.0
+mean_keepdims|flags|1	float64	2,1	0.6666666666666666 1.0
+mean|flags|2	error		
+mean_keepdims|flags|2	error		
+mean|flags|-1	float64	2	0.6666666666666666 1.0
+mean_keepdims|flags|-1	float64	2,1	0.6666666666666666 1.0
+mean|flags|-3	error		
+mean_keepdims|flags|-3	error		
+mean|nans	float64		nan
+mean|nans|0	float64	3	-inf nan inf
+mean_keepdims|nans|0	float64	1,3	-inf nan inf
+mean|nans|1	float64	2	nan nan
+mean_keepdims|nans|1	float64	2,1	nan nan
+mean|nans|2	error		
+mean_keepdims|nans|2	error		
+mean|nans|-1	float64	2	nan nan
+mean_keepdims|nans|-1	float64	2,1	nan nan
+mean|nans|-3	error		
+mean_keepdims|nans|-3	error		
+mean|one	float64		5.0
+mean|one|0	float64	1,1	5.0
+mean_keepdims|one|0	float64	1,1,1	5.0
+mean|one|1	float64	1,1	5.0
+mean_keepdims|one|1	float64	1,1,1	5.0
+mean|one|2	float64	1,1	5.0
+mean_keepdims|one|2	float64	1,1,1	5.0
+mean|one|-1	float64	1,1	5.0
+mean_keepdims|one|-1	float64	1,1,1	5.0
+mean|one|-3	float64	1,1	5.0
+mean_keepdims|one|-3	float64	1,1,1	5.0
+mean|empty	float64		nan
+mean|empty|0	float64	3	nan nan nan
+mean_keepdims|empty|0	float64	1,3	nan nan nan
+mean|empty|1	float64	0	
+mean_keepdims|empty|1	float64	0,1	
+mean|empty|2	error		
+mean_keepdims|empty|2	error		
+mean|empty|-1	float64	0	
+mean_keepdims|empty|-1	float64	0,1	
+mean|empty|-3	error		
+mean_keepdims|empty|-3	error		
+mean|scalar	float64		2.5
+mean_of_transposed|a|1	float64	4,2	4.0 16.0 5.0 17.0 6.0 18.0 7.0 19.0
+std|a	float64		6.922186552431729
+std|a|0	float64	3,4	6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+std_keepdims|a|0	float64	1,3,4	6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+std|a|1	float64	2,4	3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904
+std_keepdims|a|1	float64	2,1,4	3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904
+std|a|2	float64	2,3	1.118033988749895 1.118033988749895 1.118033988749895 1.118033988749895 1.118033988749895 1.118033988749895
+std_keepdims|a|2	float64	2,3,1	1.118033988749895 1.118033988749895 1.118033988749895 1.118033988749895 1.118033988749895 1.118033988749895
+std|a|-1	float64	2,3	1.118033988749895 1.118033988749895 1.118033988749895 1.118033988749895 1.118033988749895 1.118033988749895
+std_keepdims|a|-1	float64	2,3,1	1.118033988749895 1.118033988749895 1.118033988749895 1.118033988749895 1.118033988749895 1.118033988749895
+std|a|-3	float64	3,4	6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+std_keepdims|a|-3	float64	1,3,4	6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0 6.0
+std|b	float64		2.63618569148685
+std|b|0	float64	5	1.543534904043313 1.2275483697190919 1.6005858302509113 3.2321625887321943 3.1567388235329195
+std_keepdims|b|0	float64	1,5	1.543534904043313 1.2275483697190919 1.6005858302509113 3.2321625887321943 3.1567388235329195
+std|b|1	float64	4	4.085290687331809 1.923122460999299 1.8942016788082519 1.5344054223053307
+std_keepdims|b|1	float64	4,1	4.085290687331809 1.923122460999299 1.8942016788082519 1.5344054223053307
+std|b|2	error		
+std_keepdims|b|2	error		
+std|b|-1	float64	4	4.085290687331809 1.923122460999299 1.8942016788082519 1.5344054223053307
+std_keepdims|b|-1	float64	4,1	4.085290687331809 1.923122460999299 1.8942016788082519 1.5344054223053307
+std|b|-3	error		
+std_keepdims|b|-3	error		
+std|ties	float64		1.0132456102380443
+std|ties|0	float64	6	1.019803902718557 1.019803902718557 0.7483314773547882 1.019803902718557 0.6324555320336759 1.16619037896906
+std_keepdims|ties|0	float64	1,6	1.019803902718557 1.019803902718557 0.7483314773547882 1.019803902718557 0.6324555320336759 1.16619037896906
+std|ties|1	float64	5	0.6871842709362769 0.7453559924999298 0.8975274678557507 1.247219128924647 0.5773502691896257
+std_keepdims|ties|1	float64	5,1	0.6871842709362769 0.7453559924999298 0.8975274678557507 1.247219128924647 0.5773502691896257
+std|ties|2	error		
+std_keepdims|ties|2	error		
+std|ties|-1	float64	5	0.6871842709362769 0.7453559924999298 0.8975274678557507 1.247219128924647 0.5773502691896257
+std_keepdims|ties|-1	float64	5,1	0.6871842709362769 0.7453559924999298 0.8975274678557507 1.247219128924647 0.5773502691896257
+std|ties|-3	error		
+std_keepdims|ties|-3	error		
+std|f32	float32		0.8498954772949219
+std|f32|0	float32	4	0.5552977323532104 0.32663264870643616 0.41683995723724365 0.3650570809841156
+std_keepdims|f32|0	float32	1,4	0.5552977323532104 0.32663264870643616 0.41683995723724365 0.3650570809841156
+std|f32|1	float32	3	0.7306632399559021 0.9831962585449219 0.7535706162452698
+std_keepdims|f32|1	float32	3,1	0.7306632399559021 0.9831962585449219 0.7535706162452698
+std|f32|2	error		
+std_keepdims|f32|2	error		
+std|f32|-1	float32	3	0.7306632399559021 0.9831962585449219 0.7535706162452698
+std_keepdims|f32|-1	float32	3,1	0.7306632399559021 0.9831962585449219 0.7535706162452698
+std|f32|-3	error		
+std_keepdims|f32|-3	error		
+std|i32	float64		4.786410160258126
+std|i32|0	float64	4	4.0276819911981905 3.2998316455372216 2.3570226039551585 6.342099196813483
+std_keepdims|i32|0	float64	1,4	4.0276819911981905 3.2998316455372216 2.3570226039551585 6.342099196813483
+std|i32|1	float64	3	1.299038105676658 4.5 4.330127018922194
+std_keepdims|i32|1	float64	3,1	1.299038105676658 4.5 4.330127018922194
+std|i32|2	error		
+std_keepdims|i32|2	error		
+std|i32|-1	float64	3	1.299038105676658 4.5 4.330127018922194
+std_keepdims|i32|-1	float64	3,1	1.299038105676658 4.5 4.330127018922194
+std|i32|-3	error		
+std_keepdims|i32|-3	error		
+std|flags	float64		0.372677996249965
+std|flags|0	float64	3	0.0 0.5 0.0
+std_keepdims|flags|0	float64	1,3	0.0 0.5 0.0
+std|flags|1	float64	2	0.4714045207910317 0.0
+std_keepdims|flags|1	float64	2,1	0.4714045207910317 0.0
+std|flags|2	error		
+std_keepdims|flags|2	error		
+std|flags|-1	float64	2	0.4714045207910317 0.0
+std_keepdims|flags|-1	float64	2,1	0.4714045207910317 0.0
+std|flags|-3	error		
+std_keepdims|flags|-3	error		
+std|nans	float64		nan
+std|nans|0	float64	3	nan nan nan
+std_keepdims|nans|0	float64	1,3	nan nan nan
+std|nans|1	float64	2	nan nan
+std_keepdims|nans|1	float64	2,1	nan nan
+std|nans|2	error		
+std_keepdims|nans|2	error		
+std|nans|-1	float64	2	nan nan
+std_keepdims|nans|-1	float64	2,1	nan nan
+std|nans|-3	error		
+std_keepdims|nans|-3	error		
+std|one	float64		0.0
+std|one|0	float64	1,1	0.0
+std_keepdims|one|0	float64	1,1,1	0.0
+std|one|1	float64	1,1	0.0
+std_keepdims|one|1	float64	1,1,1	0.0
+std|one|2	float64	1,1	0.0
+std_keepdims|one|2	float64	1,1,1	0.0
+std|one|-1	float64	1,1	0.0
+std_keepdims|one|-1	float64	1,1,1	0.0
+std|one|-3	float64	1,1	0.0
+std_keepdims|one|-3	float64	1,1,1	0.0
+std|empty	float64		nan
+std|empty|0	float64	3	nan nan nan
+std_keepdims|empty|0	float64	1,3	nan nan nan
+std|empty|1	float64	0	
+std_keepdims|empty|1	float64	0,1	
+std|empty|2	error		
+std_keepdims|empty|2	error		
+std|empty|-1	float64	0	
+std_keepdims|empty|-1	float64	0,1	
+std|empty|-3	error		
+std_keepdims|empty|-3	error		
+std|scalar	float64		0.0
+std_of_transposed|a|1	float64	4,2	3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904 3.265986323710904
+var|a	float64		47.916666666666664
+var|a|0	float64	3,4	36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0
+var_keepdims|a|0	float64	1,3,4	36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0
+var|a|1	float64	2,4	10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666
+var_keepdims|a|1	float64	2,1,4	10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666
+var|a|2	float64	2,3	1.25 1.25 1.25 1.25 1.25 1.25
+var_keepdims|a|2	float64	2,3,1	1.25 1.25 1.25 1.25 1.25 1.25
+var|a|-1	float64	2,3	1.25 1.25 1.25 1.25 1.25 1.25
+var_keepdims|a|-1	float64	2,3,1	1.25 1.25 1.25 1.25 1.25 1.25
+var|a|-3	float64	3,4	36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0
+var_keepdims|a|-3	float64	1,3,4	36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0 36.0
+var|b	float64		6.949475
+var|b|0	float64	5	2.3825 1.5068750000000002 2.5618749999999992 10.446874999999999 9.965000000000002
+var_keepdims|b|0	float64	1,5	2.3825 1.5068750000000002 2.5618749999999992 10.446874999999999 9.965000000000002
+var|b|1	float64	4	16.689600000000002 3.6984000000000004 3.588 2.3544000000000005
+var_keepdims|b|1	float64	4,1	16.689600000000002 3.6984000000000004 3.588 2.3544000000000005
+var|b|2	error		
+var_keepdims|b|2	error		
+var|b|-1	float64	4	16.689600000000002 3.6984000000000004 3.588 2.3544000000000005
+var_keepdims|b|-1	float64	4,1	16.689600000000002 3.6984000000000004 3.588 2.3544000000000005
+var|b|-3	error		
+var_keepdims|b|-3	error		
+var|ties	float64		1.0266666666666666
+var|ties|0	float64	6	1.0400000000000003 1.0400000000000003 0.5599999999999999 1.04 0.4 1.3599999999999999
+var_keepdims|ties|0	float64	1,6	1.0400000000000003 1.0400000000000003 0.5599999999999999 1.04 0.4 1.3599999999999999
+var|ties|1	float64	5	0.4722222222222223 0.5555555555555555 0.8055555555555555 1.5555555555555556 0.3333333333333333
+var_keepdims|ties|1	float64	5,1	0.4722222222222223 0.5555555555555555 0.8055555555555555 1.5555555555555556 0.3333333333333333
+var|ties|2	error		
+var_keepdims|ties|2	error		
+var|ties|-1	float64	5	0.4722222222222223 0.5555555555555555 0.8055555555555555 1.5555555555555556 0.3333333333333333
+var_keepdims|ties|-1	float64	5,1	0.4722222222222223 0.5555555555555555 0.8055555555555555 1.5555555555555556 0.3333333333333333
+var|ties|-3	error		
+var_keepdims|ties|-3	error		
+var|f32	float32		0.7223222851753235
+var|f32|0	float32	4	0.3083555996417999 0.10668888688087463 0.17375554144382477 0.13326667249202728
+var_keepdims|f32|0	float32	1,4	0.3083555996417999 0.10668888688087463 0.17375554144382477 0.13326667249202728
+var|f32|1	float32	3	0.5338687300682068 0.9666749238967896 0.567868709564209
+var_keepdims|f32|1	float32	3,1	0.5338687300682068 0.9666749238967896 0.567868709564209
+var|f32|2	error		
+var_keepdims|f32|2	error		
+var|f32|-1	float32	3	0.5338687300682068 0.9666749238967896 0.567868709564209
+var_keepdims|f32|-1	float32	3,1	0.5338687300682068 0.9666749238967896 0.567868709564209
+var|f32|-3	error		
+var_keepdims|f32|-3	error		
+var|i32	float64		22.909722222222218
+var|i32|0	float64	4	16.22222222222222 10.888888888888888 5.555555555555556 40.22222222222222
+var_keepdims|i32|0	float64	1,4	16.22222222222222 10.888888888888888 5.555555555555556 40.22222222222222
+var|i32|1	float64	3	1.6875 20.25 18.75
+var_keepdims|i32|1	float64	3,1	1.6875 20.25 18.75
+var|i32|2	error		
+var_keepdims|i32|2	error		
+var|i32|-1	float64	3	1.6875 20.25 18.75
+var_keepdims|i32|-1	float64	3,1	1.6875 20.25 18.75
+var|i32|-3	error		
+var_keepdims|i32|-3	error		
+var|flags	float64		0.13888888888888892
+var|flags|0	float64	3	0.0 0.25 0.0
+var_keepdims|flags|0	float64	1,3	0.0 0.25 0.0
+var|flags|1	float64	2	0.22222222222222224 0.0
+var_keepdims|flags|1	float64	2,1	0.22222222222222224 0.0
+var|flags|2	error		
+var_keepdims|flags|2	error		
+var|flags|-1	float64	2	0.22222222222222224 0.0
+var_keepdims|flags|-1	float64	2,1	0.22222222222222224 0.0
+var|flags|-3	error		
+var_keepdims|flags|-3	error		
+var|nans	float64		nan
+var|nans|0	float64	3	nan nan nan
+var_keepdims|nans|0	float64	1,3	nan nan nan
+var|nans|1	float64	2	nan nan
+var_keepdims|nans|1	float64	2,1	nan nan
+var|nans|2	error		
+var_keepdims|nans|2	error		
+var|nans|-1	float64	2	nan nan
+var_keepdims|nans|-1	float64	2,1	nan nan
+var|nans|-3	error		
+var_keepdims|nans|-3	error		
+var|one	float64		0.0
+var|one|0	float64	1,1	0.0
+var_keepdims|one|0	float64	1,1,1	0.0
+var|one|1	float64	1,1	0.0
+var_keepdims|one|1	float64	1,1,1	0.0
+var|one|2	float64	1,1	0.0
+var_keepdims|one|2	float64	1,1,1	0.0
+var|one|-1	float64	1,1	0.0
+var_keepdims|one|-1	float64	1,1,1	0.0
+var|one|-3	float64	1,1	0.0
+var_keepdims|one|-3	float64	1,1,1	0.0
+var|empty	float64		nan
+var|empty|0	float64	3	nan nan nan
+var_keepdims|empty|0	float64	1,3	nan nan nan
+var|empty|1	float64	0	
+var_keepdims|empty|1	float64	0,1	
+var|empty|2	error		
+var_keepdims|empty|2	error		
+var|empty|-1	float64	0	
+var_keepdims|empty|-1	float64	0,1	
+var|empty|-3	error		
+var_keepdims|empty|-3	error		
+var|scalar	float64		0.0
+var_of_transposed|a|1	float64	4,2	10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666 10.666666666666666
+max|a	int64		23
+max|a|0	int64	3,4	12 13 14 15 16 17 18 19 20 21 22 23
+max_keepdims|a|0	int64	1,3,4	12 13 14 15 16 17 18 19 20 21 22 23
+max|a|1	int64	2,4	8 9 10 11 20 21 22 23
+max_keepdims|a|1	int64	2,1,4	8 9 10 11 20 21 22 23
+max|a|2	int64	2,3	3 7 11 15 19 23
+max_keepdims|a|2	int64	2,3,1	3 7 11 15 19 23
+max|a|-1	int64	2,3	3 7 11 15 19 23
+max_keepdims|a|-1	int64	2,3,1	3 7 11 15 19 23
+max|a|-3	int64	3,4	12 13 14 15 16 17 18 19 20 21 22 23
+max_keepdims|a|-3	int64	1,3,4	12 13 14 15 16 17 18 19 20 21 22 23
+max|b	float64		5.4
+max|b|0	float64	5	3.4 1.6 2.3 0.8 5.4
+max_keepdims|b|0	float64	1,5	3.4 1.6 2.3 0.8 5.4
+max|b|1	float64	4	5.4 3.4 2.9 1.6
+max_keepdims|b|1	float64	4,1	5.4 3.4 2.9 1.6
+max|b|2	error		
+max_keepdims|b|2	error		
+max|b|-1	float64	4	5.4 3.4 2.9 1.6
+max_keepdims|b|-1	float64	4,1	5.4 3.4 2.9 1.6
+max|b|-3	error		
+max_keepdims|b|-3	error		
+max|ties	int64		3
+max|ties|0	int64	6	3 3 3 3 3 3
+max_keepdims|ties|0	int64	1,6	3 3 3 3 3 3
+max|ties|1	int64	5	3 3 2 3 3
+max_keepdims|ties|1	int64	5,1	3 3 2 3 3
+max|ties|2	error		
+max_keepdims|ties|2	error		
+max|ties|-1	int64	5	3 3 2 3 3
+max_keepdims|ties|-1	int64	5,1	3 3 2 3 3
+max|ties|-3	error		
+max_keepdims|ties|-3	error		
+max|f32	float32		1.7999999523162842
+max|f32|0	float32	4	0.2800000011920929 0.23999999463558197 1.7999999523162842 -0.23999999463558197
+max_keepdims|f32|0	float32	1,4	0.2800000011920929 0.23999999463558197 1.7999999523162842 -0.23999999463558197
+max|f32|1	float32	3	0.8700000047683716 1.7999999523162842 0.9700000286102295
+max_keepdims|f32|1	float32	3,1	0.8700000047683716 1.7999999523162842 0.9700000286102295
+max|f32|2	error		
+max_keepdims|f32|2	error		
+max|f32|-1	float32	3	0.8700000047683716 1.7999999523162842 0.9700000286102295
+max_keepdims|f32|-1	float32	3,1	0.8700000047683716 1.7999999523162842 0.9700000286102295
+max|f32|-3	error		
+max_keepdims|f32|-3	error		
+max|i32	int32		7
+max|i32|0	int32	4	1 -1 0 7
+max_keepdims|i32|0	int32	1,4	1 -1 0 7
+max|i32|1	int32	3	-5 3 7
+max_keepdims|i32|1	int32	3,1	-5 3 7
+max|i32|2	error		
+max_keepdims|i32|2	error		
+max|i32|-1	int32	3	-5 3 7
+max_keepdims|i32|-1	int32	3,1	-5 3 7
+max|i32|-3	error		
+max_keepdims|i32|-3	error		
+max|flags	bool		True
+max|flags|0	bool	3	True True True
+max_keepdims|flags|0	bool	1,3	True True True
+max|flags|1	bool	2	True True
+max_keepdims|flags|1	bool	2,1	True True
+max|flags|2	error		
+max_keepdims|flags|2	error		
+max|flags|-1	bool	2	True True
+max_keepdims|flags|-1	bool	2,1	True True
+max|flags|-3	error		
+max_keepdims|flags|-3	error		
+max|nans	float64		nan
+max|nans|0	float64	3	1.0 nan inf
+max_keepdims|nans|0	float64	1,3	1.0 nan inf
+max|nans|1	float64	2	nan inf
+max_keepdims|nans|1	float64	2,1	nan inf
+max|nans|2	error		
+max_keepdims|nans|2	error		
+max|nans|-1	float64	2	nan inf
+max_keepdims|nans|-1	float64	2,1	nan inf
+max|nans|-3	error		
+max_keepdims|nans|-3	error		
+max|one	float64		5.0
+max|one|0	float64	1,1	5.0
+max_keepdims|one|0	float64	1,1,1	5.0
+max|one|1	float64	1,1	5.0
+max_keepdims|one|1	float64	1,1,1	5.0
+max|one|2	float64	1,1	5.0
+max_keepdims|one|2	float64	1,1,1	5.0
+max|one|-1	float64	1,1	5.0
+max_keepdims|one|-1	float64	1,1,1	5.0
+max|one|-3	float64	1,1	5.0
+max_keepdims|one|-3	float64	1,1,1	5.0
+max|empty	error		
+max|empty|0	error		
+max_keepdims|empty|0	error		
+max|empty|1	float64	0	
+max_keepdims|empty|1	float64	0,1	
+max|empty|2	error		
+max_keepdims|empty|2	error		
+max|empty|-1	float64	0	
+max_keepdims|empty|-1	float64	0,1	
+max|empty|-3	error		
+max_keepdims|empty|-3	error		
+max|scalar	float64		2.5
+max_of_transposed|a|1	int64	4,2	8 20 9 21 10 22 11 23
+min|a	int64		0
+min|a|0	int64	3,4	0 1 2 3 4 5 6 7 8 9 10 11
+min_keepdims|a|0	int64	1,3,4	0 1 2 3 4 5 6 7 8 9 10 11
+min|a|1	int64	2,4	0 1 2 3 12 13 14 15
+min_keepdims|a|1	int64	2,1,4	0 1 2 3 12 13 14 15
+min|a|2	int64	2,3	0 4 8 12 16 20
+min_keepdims|a|2	int64	2,3,1	0 4 8 12 16 20
+min|a|-1	int64	2,3	0 4 8 12 16 20
+min_keepdims|a|-1	int64	2,3,1	0 4 8 12 16 20
+min|a|-3	int64	3,4	0 1 2 3 4 5 6 7 8 9 10 11
+min_keepdims|a|-3	int64	1,3,4	0 1 2 3 4 5 6 7 8 9 10 11
+min|b	float64		-7.3
+min|b|0	float64	5	-0.3 -1.6 -1.8 -7.3 -2.7
+min_keepdims|b|0	float64	1,5	-0.3 -1.6 -1.8 -7.3 -2.7
+min|b|1	float64	4	-7.3 -1.7 -2.4 -2.7
+min_keepdims|b|1	float64	4,1	-7.3 -1.7 -2.4 -2.7
+min|b|2	error		
+min_keepdims|b|2	error		
+min|b|-1	float64	4	-7.3 -1.7 -2.4 -2.7
+min_keepdims|b|-1	float64	4,1	-7.3 -1.7 -2.4 -2.7
+min|b|-3	error		
+min_keepdims|b|-3	error		
+min|ties	int64		0
+min|ties|0	int64	6	0 0 1 0 1 0
+min_keepdims|ties|0	int64	1,6	0 0 1 0 1 0
+min|ties|1	int64	5	1 1 0 0 1
+min_keepdims|ties|1	int64	5,1	1 1 0 0 1
+min|ties|2	error		
+min_keepdims|ties|2	error		
+min|ties|-1	int64	5	1 1 0 0 1
+min_keepdims|ties|-1	int64	5,1	1 1 0 0 1
+min|ties|-3	error		
+min_keepdims|ties|-3	error		
+min|f32	float32		-1.1299999952316284
+min|f32|0	float32	4	-1.0800000429153442 -0.5600000023841858 0.8700000047683716 -1.1299999952316284
+min_keepdims|f32|0	float32	1,4	-1.0800000429153442 -0.5600000023841858 0.8700000047683716 -1.1299999952316284
+min|f32|1	float32	3	-1.1299999952316284 -0.7599999904632568 -1.0800000429153442
+min_keepdims|f32|1	float32	3,1	-1.1299999952316284 -0.7599999904632568 -1.0800000429153442
+min|f32|2	error		
+min_keepdims|f32|2	error		
+min|f32|-1	float32	3	-1.1299999952316284 -0.7599999904632568 -1.0800000429153442
+min_keepdims|f32|-1	float32	3,1	-1.1299999952316284 -0.7599999904632568 -1.0800000429153442
+min|f32|-3	error		
+min_keepdims|f32|-3	error		
+min|i32	int32		-9
+min|i32|0	int32	4	-8 -9 -5 -8
+min_keepdims|i32|0	int32	1,4	-8 -9 -5 -8
+min|i32|1	int32	3	-8 -9 -5
+min_keepdims|i32|1	int32	3,1	-8 -9 -5
+min|i32|2	error		
+min_keepdims|i32|2	error		
+min|i32|-1	int32	3	-8 -9 -5
+min_keepdims|i32|-1	int32	3,1	-8 -9 -5
+min|i32|-3	error		
+min_keepdims|i32|-3	error		
+min|flags	bool		False
+min|flags|0	bool	3	True False True
+min_keepdims|flags|0	bool	1,3	True False True
+min|flags|1	bool	2	False True
+min_keepdims|flags|1	bool	2,1	False True
+min|flags|2	error		
+min_keepdims|flags|2	error		
+min|flags|-1	bool	2	False True
+min_keepdims|flags|-1	bool	2,1	False True
+min|flags|-3	error		
+min_keepdims|flags|-3	error		
+min|nans	float64		nan
+min|nans|0	float64	3	-inf nan 3.0
+min_keepdims|nans|0	float64	1,3	-inf nan 3.0
+min|nans|1	float64	2	nan -inf
+min_keepdims|nans|1	float64	2,1	nan -inf
+min|nans|2	error		
+min_keepdims|nans|2	error		
+min|nans|-1	float64	2	nan -inf
+min_keepdims|nans|-1	float64	2,1	nan -inf
+min|nans|-3	error		
+min_keepdims|nans|-3	error		
+min|one	float64		5.0
+min|one|0	float64	1,1	5.0
+min_keepdims|one|0	float64	1,1,1	5.0
+min|one|1	float64	1,1	5.0
+min_keepdims|one|1	float64	1,1,1	5.0
+min|one|2	float64	1,1	5.0
+min_keepdims|one|2	float64	1,1,1	5.0
+min|one|-1	float64	1,1	5.0
+min_keepdims|one|-1	float64	1,1,1	5.0
+min|one|-3	float64	1,1	5.0
+min_keepdims|one|-3	float64	1,1,1	5.0
+min|empty	error		
+min|empty|0	error		
+min_keepdims|empty|0	error		
+min|empty|1	float64	0	
+min_keepdims|empty|1	float64	0,1	
+min|empty|2	error		
+min_keepdims|empty|2	error		
+min|empty|-1	float64	0	
+min_keepdims|empty|-1	float64	0,1	
+min|empty|-3	error		
+min_keepdims|empty|-3	error		
+min|scalar	float64		2.5
+min_of_transposed|a|1	int64	4,2	0 12 1 13 2 14 3 15
+argmax|a	int64		23
+argmax|a|0	int64	3,4	1 1 1 1 1 1 1 1 1 1 1 1
+argmax_keepdims|a|0	int64	1,3,4	1 1 1 1 1 1 1 1 1 1 1 1
+argmax|a|1	int64	2,4	2 2 2 2 2 2 2 2
+argmax_keepdims|a|1	int64	2,1,4	2 2 2 2 2 2 2 2
+argmax|a|2	int64	2,3	3 3 3 3 3 3
+argmax_keepdims|a|2	int64	2,3,1	3 3 3 3 3 3
+argmax|a|-1	int64	2,3	3 3 3 3 3 3
+argmax_keepdims|a|-1	int64	2,3,1	3 3 3 3 3 3
+argmax|a|-3	int64	3,4	1 1 1 1 1 1 1 1 1 1 1 1
+argmax_keepdims|a|-3	int64	1,3,4	1 1 1 1 1 1 1 1 1 1 1 1
+argmax|b	int64		4
+argmax|b|0	int64	5	1 3 1 1 0
+argmax_keepdims|b|0	int64	1,5	1 3 1 1 0
+argmax|b|1	int64	4	4 0 0 1
+argmax_keepdims|b|1	int64	4,1	4 0 0 1
+argmax|b|2	error		
+argmax_keepdims|b|2	error		
+argmax|b|-1	int64	4	4 0 0 1
+argmax_keepdims|b|-1	int64	4,1	4 0 0 1
+argmax|b|-3	error		
+argmax_keepdims|b|-3	error		
+argmax|ties	int64		5
+argmax|ties|0	int64	6	1 1 1 4 1 0
+argmax_keepdims|ties|0	int64	1,6	1 1 1 4 1 0
+argmax|ties|1	int64	5	5 0 2 2 3
+argmax_keepdims|ties|1	int64	5,1	5 0 2 2 3
+argmax|ties|2	error		
+argmax_keepdims|ties|2	error		
+argmax|ties|-1	int64	5	5 0 2 2 3
+argmax_keepdims|ties|-1	int64	5,1	5 0 2 2 3
+argmax|ties|-3	error		
+argmax_keepdims|ties|-3	error		
+argmax|f32	int64		6
+argmax|f32|0	int64	4	0 1 1 2
+argmax_keepdims|f32|0	int64	1,4	0 1 1 2
+argmax|f32|1	int64	3	2 2 2
+argmax_keepdims|f32|1	int64	3,1	2 2 2
+argmax|f32|2	error		
+argmax_keepdims|f32|2	error		
+argmax|f32|-1	int64	3	2 2 2
+argmax_keepdims|f32|-1	int64	3,1	2 2 2
+argmax|f32|-3	error		
+argmax_keepdims|f32|-3	error		
+argmax|i32	int64		11
+argmax|i32|0	int64	4	2 2 1 2
+argmax_keepdims|i32|0	int64	1,4	2 2 1 2
+argmax|i32|1	int64	3	2 3 3
+argmax_keepdims|i32|1	int64	3,1	2 3 3
+argmax|i32|2	error		
+argmax_keepdims|i32|2	error		
+argmax|i32|-1	int64	3	2 3 3
+argmax_keepdims|i32|-1	int64	3,1	2 3 3
+argmax|i32|-3	error		
+argmax_keepdims|i32|-3	error		
+argmax|flags	int64		0
+argmax|flags|0	int64	3	0 1 0
+argmax_keepdims|flags|0	int64	1,3	0 1 0
+argmax|flags|1	int64	2	0 0
+argmax_keepdims|flags|1	int64	2,1	0 0
+argmax|flags|2	error		
+argmax_keepdims|flags|2	error		
+argmax|flags|-1	int64	2	0 0
+argmax_keepdims|flags|-1	int64	2,1	0 0
+argmax|flags|-3	error		
+argmax_keepdims|flags|-3	error		
+argmax|nans	int64		1
+argmax|nans|0	int64	3	0 0 1
+argmax_keepdims|nans|0	int64	1,3	0 0 1
+argmax|nans|1	int64	2	1 2
+argmax_keepdims|nans|1	int64	2,1	1 2
+argmax|nans|2	error		
+argmax_keepdims|nans|2	error		
+argmax|nans|-1	int64	2	1 2
+argmax_keepdims|nans|-1	int64	2,1	1 2
+argmax|nans|-3	error		
+argmax_keepdims|nans|-3	error		
+argmax|one	int64		0
+argmax|one|0	int64	1,1	0
+argmax_keepdims|one|0	int64	1,1,1	0
+argmax|one|1	int64	1,1	0
+argmax_keepdims|one|1	int64	1,1,1	0
+argmax|one|2	int64	1,1	0
+argmax_keepdims|one|2	int64	1,1,1	0
+argmax|one|-1	int64	1,1	0
+argmax_keepdims|one|-1	int64	1,1,1	0
+argmax|one|-3	int64	1,1	0
+argmax_keepdims|one|-3	int64	1,1,1	0
+argmax|empty	error		
+argmax|empty|0	error		
+argmax_keepdims|empty|0	error		
+argmax|empty|1	int64	0	
+argmax_keepdims|empty|1	int64	0,1	
+argmax|empty|2	error		
+argmax_keepdims|empty|2	error		
+argmax|empty|-1	int64	0	
+argmax_keepdims|empty|-1	int64	0,1	
+argmax|empty|-3	error		
+argmax_keepdims|empty|-3	error		
+argmax|scalar	int64		0
+argmax_of_transposed|a|1	int64	4,2	2 2 2 2 2 2 2 2
+argmin|a	int64		0
+argmin|a|0	int64	3,4	0 0 0 0 0 0 0 0 0 0 0 0
+argmin_keepdims|a|0	int64	1,3,4	0 0 0 0 0 0 0 0 0 0 0 0
+argmin|a|1	int64	2,4	0 0 0 0 0 0 0 0
+argmin_keepdims|a|1	int64	2,1,4	0 0 0 0 0 0 0 0
+argmin|a|2	int64	2,3	0 0 0 0 0 0
+argmin_keepdims|a|2	int64	2,3,1	0 0 0 0 0 0
+argmin|a|-1	int64	2,3	0 0 0 0 0 0
+argmin_keepdims|a|-1	int64	2,3,1	0 0 0 0 0 0
+argmin|a|-3	int64	3,4	0 0 0 0 0 0 0 0 0 0 0 0
+argmin_keepdims|a|-3	int64	1,3,4	0 0 0 0 0 0 0 0 0 0 0 0
+argmin|b	int64		3
+argmin|b|0	int64	5	3 0 3 0 3
+argmin_keepdims|b|0	int64	1,5	3 0 3 0 3
+argmin|b|1	int64	4	3 4 3 4
+argmin_keepdims|b|1	int64	4,1	3 4 3 4
+argmin|b|2	error		
+argmin_keepdims|b|2	error		
+argmin|b|-1	int64	4	3 4 3 4
+argmin_keepdims|b|-1	int64	4,1	3 4 3 4
+argmin|b|-3	error		
+argmin_keepdims|b|-3	error		
+argmin|ties	int64		12
+argmin|ties|0	int64	6	2 3 4 3 3 2
+argmin_keepdims|ties|0	int64	1,6	2 3 4 3 3 2
+argmin|ties|1	int64	5	0 3 0 1 2
+argmin_keepdims|ties|1	int64	5,1	0 3 0 1 2
+argmin|ties|2	error		
+argmin_keepdims|ties|2	error		
+argmin|ties|-1	int64	5	0 3 0 1 2
+argmin_keepdims|ties|-1	int64	5,1	0 3 0 1 2
+argmin|ties|-3	error		
+argmin_keepdims|ties|-3	error		
+argmin|f32	int64		3
+argmin|f32|0	int64	4	2 2 0 0
+argmin_keepdims|f32|0	int64	1,4	2 2 0 0
+argmin|f32|1	int64	3	3 3 0
+argmin_keepdims|f32|1	int64	3,1	3 3 0
+argmin|f32|2	error		
+argmin_keepdims|f32|2	error		
+argmin|f32|-1	int64	3	3 3 0
+argmin_keepdims|f32|-1	int64	3,1	3 3 0
+argmin|f32|-3	error		
+argmin_keepdims|f32|-3	error		
+argmin|i32	int64		5
+argmin|i32|0	int64	4	0 1 0 0
+argmin_keepdims|i32|0	int64	1,4	0 1 0 0
+argmin|i32|1	int64	3	0 1 2
+argmin_keepdims|i32|1	int64	3,1	0 1 2
+argmin|i32|2	error		
+argmin_keepdims|i32|2	error		
+argmin|i32|-1	int64	3	0 1 2
+argmin_keepdims|i32|-1	int64	3,1	0 1 2
+argmin|i32|-3	error		
+argmin_keepdims|i32|-3	error		
+argmin|flags	int64		1
+argmin|flags|0	int64	3	0 0 0
+argmin_keepdims|flags|0	int64	1,3	0 0 0
+argmin|flags|1	int64	2	1 0
+argmin_keepdims|flags|1	int64	2,1	1 0
+argmin|flags|2	error		
+argmin_keepdims|flags|2	error		
+argmin|flags|-1	int64	2	1 0
+argmin_keepdims|flags|-1	int64	2,1	1 0
+argmin|flags|-3	error		
+argmin_keepdims|flags|-3	error		
+argmin|nans	int64		1
+argmin|nans|0	int64	3	1 0 0
+argmin_keepdims|nans|0	int64	1,3	1 0 0
+argmin|nans|1	int64	2	1 0
+argmin_keepdims|nans|1	int64	2,1	1 0
+argmin|nans|2	error		
+argmin_keepdims|nans|2	error		
+argmin|nans|-1	int64	2	1 0
+argmin_keepdims|nans|-1	int64	2,1	1 0
+argmin|nans|-3	error		
+argmin_keepdims|nans|-3	error		
+argmin|one	int64		0
+argmin|one|0	int64	1,1	0
+argmin_keepdims|one|0	int64	1,1,1	0
+argmin|one|1	int64	1,1	0
+argmin_keepdims|one|1	int64	1,1,1	0
+argmin|one|2	int64	1,1	0
+argmin_keepdims|one|2	int64	1,1,1	0
+argmin|one|-1	int64	1,1	0
+argmin_keepdims|one|-1	int64	1,1,1	0
+argmin|one|-3	int64	1,1	0
+argmin_keepdims|one|-3	int64	1,1,1	0
+argmin|empty	error		
+argmin|empty|0	error		
+argmin_keepdims|empty|0	error		
+argmin|empty|1	int64	0	
+argmin_keepdims|empty|1	int64	0,1	
+argmin|empty|2	error		
+argmin_keepdims|empty|2	error		
+argmin|empty|-1	int64	0	
+argmin_keepdims|empty|-1	int64	0,1	
+argmin|empty|-3	error		
+argmin_keepdims|empty|-3	error		
+argmin|scalar	int64		0
+argmin_of_transposed|a|1	int64	4,2	0 0 0 0 0 0 0 0
+any|a	bool		True
+any|a|0	bool	3,4	True True True True True True True True True True True True
+any_keepdims|a|0	bool	1,3,4	True True True True True True True True True True True True
+any|a|1	bool	2,4	True True True True True True True True
+any_keepdims|a|1	bool	2,1,4	True True True True True True True True
+any|a|2	bool	2,3	True True True True True True
+any_keepdims|a|2	bool	2,3,1	True True True True True True
+any|a|-1	bool	2,3	True True True True True True
+any_keepdims|a|-1	bool	2,3,1	True True True True True True
+any|a|-3	bool	3,4	True True True True True True True True True True True True
+any_keepdims|a|-3	bool	1,3,4	True True True True True True True True True True True True
+any|b	bool		True
+any|b|0	bool	5	True True True True True
+any_keepdims|b|0	bool	1,5	True True True True True
+any|b|1	bool	4	True True True True
+any_keepdims|b|1	bool	4,1	True True True True
+any|b|2	error		
+any_keepdims|b|2	error		
+any|b|-1	bool	4	True True True True
+any_keepdims|b|-1	bool	4,1	True True True True
+any|b|-3	error		
+any_keepdims|b|-3	error		
+any|ties	bool		True
+any|ties|0	bool	6	True True True True True True
+any_keepdims|ties|0	bool	1,6	True True True True True True
+any|ties|1	bool	5	True True True True True
+any_keepdims|ties|1	bool	5,1	True True True True True
+any|ties|2	error		
+any_keepdims|ties|2	error		
+any|ties|-1	bool	5	True True True True True
+any_keepdims|ties|-1	bool	5,1	True True True True True
+any|ties|-3	error		
+any_keepdims|ties|-3	error		
+any|f32	bool		True
+any|f32|0	bool	4	True True True True
+any_keepdims|f32|0	bool	1,4	True True True True
+any|f32|1	bool	3	True True True
+any_keepdims|f32|1	bool	3,1	True True True
+any|f32|2	error		
+any_keepdims|f32|2	error		
+any|f32|-1	bool	3	True True True
+any_keepdims|f32|-1	bool	3,1	True True True
+any|f32|-3	error		
+any_keepdims|f32|-3	error		
+any|i32	bool		True
+any|i32|0	bool	4	True True True True
+any_keepdims|i32|0	bool	1,4	True True True True
+any|i32|1	bool	3	True True True
+any_keepdims|i32|1	bool	3,1	True True True
+any|i32|2	error		
+any_keepdims|i32|2	error		
+any|i32|-1	bool	3	True True True
+any_keepdims|i32|-1	bool	3,1	True True True
+any|i32|-3	error		
+any_keepdims|i32|-3	error		
+any|flags	bool		True
+any|flags|0	bool	3	True True True
+any_keepdims|flags|0	bool	1,3	True True True
+any|flags|1	bool	2	True True
+any_keepdims|flags|1	bool	2,1	True True
+any|flags|2	error		
+any_keepdims|flags|2	error		
+any|flags|-1	bool	2	True True
+any_keepdims|flags|-1	bool	2,1	True True
+any|flags|-3	error		
+any_keepdims|flags|-3	error		
+any|nans	bool		True
+any|nans|0	bool	3	True True True
+any_keepdims|nans|0	bool	1,3	True True True
+any|nans|1	bool	2	True True
+any_keepdims|nans|1	bool	2,1	True True
+any|nans|2	error		
+any_keepdims|nans|2	error		
+any|nans|-1	bool	2	True True
+any_keepdims|nans|-1	bool	2,1	True True
+any|nans|-3	error		
+any_keepdims|nans|-3	error		
+any|one	bool		True
+any|one|0	bool	1,1	True
+any_keepdims|one|0	bool	1,1,1	True
+any|one|1	bool	1,1	True
+any_keepdims|one|1	bool	1,1,1	True
+any|one|2	bool	1,1	True
+any_keepdims|one|2	bool	1,1,1	True
+any|one|-1	bool	1,1	True
+any_keepdims|one|-1	bool	1,1,1	True
+any|one|-3	bool	1,1	True
+any_keepdims|one|-3	bool	1,1,1	True
+any|empty	bool		False
+any|empty|0	bool	3	False False False
+any_keepdims|empty|0	bool	1,3	False False False
+any|empty|1	bool	0	
+any_keepdims|empty|1	bool	0,1	
+any|empty|2	error		
+any_keepdims|empty|2	error		
+any|empty|-1	bool	0	
+any_keepdims|empty|-1	bool	0,1	
+any|empty|-3	error		
+any_keepdims|empty|-3	error		
+any|scalar	bool		True
+any_of_transposed|a|1	bool	4,2	True True True True True True True True
+all|a	bool		False
+all|a|0	bool	3,4	False True True True True True True True True True True True
+all_keepdims|a|0	bool	1,3,4	False True True True True True True True True True True True
+all|a|1	bool	2,4	False True True True True True True True
+all_keepdims|a|1	bool	2,1,4	False True True True True True True True
+all|a|2	bool	2,3	False True True True True True
+all_keepdims|a|2	bool	2,3,1	False True True True True True
+all|a|-1	bool	2,3	False True True True True True
+all_keepdims|a|-1	bool	2,3,1	False True True True True True
+all|a|-3	bool	3,4	False True True True True True True True True True True True
+all_keepdims|a|-3	bool	1,3,4	False True True True True True True True True True True True
+all|b	bool		True
+all|b|0	bool	5	True True True True True
+all_keepdims|b|0	bool	1,5	True True True True True
+all|b|1	bool	4	True True True True
+all_keepdims|b|1	bool	4,1	True True True True
+all|b|2	error		
+all_keepdims|b|2	error		
+all|b|-1	bool	4	True True True True
+all_keepdims|b|-1	bool	4,1	True True True True
+all|b|-3	error		
+all_keepdims|b|-3	error		
+all|ties	bool		False
+all|ties|0	bool	6	False False True False True False
+all_keepdims|ties|0	bool	1,6	False False True False True False
+all|ties|1	bool	5	True True False False True
+all_keepdims|ties|1	bool	5,1	True True False False True
+all|ties|2	error		
+all_keepdims|ties|2	error		
+all|ties|-1	bool	5	True True False False True
+all_keepdims|ties|-1	bool	5,1	True True False False True
+all|ties|-3	error		
+all_keepdims|ties|-3	error		
+all|f32	bool		True
+all|f32|0	bool	4	True True True True
+all_keepdims|f32|0	bool	1,4	True True True True
+all|f32|1	bool	3	True True True
+all_keepdims|f32|1	bool	3,1	True True True
+all|f32|2	error		
+all_keepdims|f32|2	error		
+all|f32|-1	bool	3	True True True
+all_keepdims|f32|-1	bool	3,1	True True True
+all|f32|-3	error		
+all_keepdims|f32|-3	error		
+all|i32	bool		False
+all|i32|0	bool	4	False True False True
+all_keepdims|i32|0	bool	1,4	False True False True
+all|i32|1	bool	3	True False True
+all_keepdims|i32|1	bool	3,1	True False True
+all|i32|2	error		
+all_keepdims|i32|2	error		
+all|i32|-1	bool	3	True False True
+all_keepdims|i32|-1	bool	3,1	True False True
+all|i32|-3	error		
+all_keepdims|i32|-3	error		
+all|flags	bool		False
+all|flags|0	bool	3	True False True
+all_keepdims|flags|0	bool	1,3	True False True
+all|flags|1	bool	2	False True
+all_keepdims|flags|1	bool	2,1	False True
+all|flags|2	error		
+all_keepdims|flags|2	error		
+all|flags|-1	bool	2	False True
+all_keepdims|flags|-1	bool	2,1	False True
+all|flags|-3	error		
+all_keepdims|flags|-3	error		
+all|nans	bool		False
+all|nans|0	bool	3	True False True
+all_keepdims|nans|0	bool	1,3	True False True
+all|nans|1	bool	2	True False
+all_keepdims|nans|1	bool	2,1	True False
+all|nans|2	error		
+all_keepdims|nans|2	error		
+all|nans|-1	bool	2	True False
+all_keepdims|nans|-1	bool	2,1	True False
+all|nans|-3	error		
+all_keepdims|nans|-3	error		
+all|one	bool		True
+all|one|0	bool	1,1	True
+all_keepdims|one|0	bool	1,1,1	True
+all|one|1	bool	1,1	True
+all_keepdims|one|1	bool	1,1,1	True
+all|one|2	bool	1,1	True
+all_keepdims|one|2	bool	1,1,1	True
+all|one|-1	bool	1,1	True
+all_keepdims|one|-1	bool	1,1,1	True
+all|one|-3	bool	1,1	True
+all_keepdims|one|-3	bool	1,1,1	True
+all|empty	bool		True
+all|empty|0	bool	3	True True True
+all_keepdims|empty|0	bool	1,3	True True True
+all|empty|1	bool	0	
+all_keepdims|empty|1	bool	0,1	
+all|empty|2	error		
+all_keepdims|empty|2	error		
+all|empty|-1	bool	0	
+all_keepdims|empty|-1	bool	0,1	
+all|empty|-3	error		
+all_keepdims|empty|-3	error		
+all|scalar	bool		True
+all_of_transposed|a|1	bool	4,2	False True True True True True True True
+var_ddof|b|1	float64	4	20.862000000000002 4.623 4.485 2.9430000000000005
+chain|a|a	int64	3,2	24 216 88 280 152 344
+concatenate|a|a|0	int64	4,3,4	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+stack|a|a|0	int64	2,2,3,4	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+expand_dims|a|0	int64	1,2,3,4	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+squeeze_axis|one|0	float64	1,1	5.0
+split_two|a|0	int64	1,3,4	12 13 14 15 16 17 18 19 20 21 22 23
+split_at|a|0	int64	0,3,4	
+concatenate|a|a|1	int64	2,6,4	0 1 2 3 4 5 6 7 8 9 10 11 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 12 13 14 15 16 17 18 19 20 21 22 23
+stack|a|a|1	int64	2,2,3,4	0 1 2 3 4 5 6 7 8 9 10 11 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 12 13 14 15 16 17 18 19 20 21 22 23
+expand_dims|a|1	int64	2,1,3,4	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+squeeze_axis|one|1	float64	1,1	5.0
+split_two|a|1	error		
+split_at|a|1	int64	2,1,4	4 5 6 7 16 17 18 19
+concatenate|a|a|2	int64	2,3,8	0 1 2 3 0 1 2 3 4 5 6 7 4 5 6 7 8 9 10 11 8 9 10 11 12 13 14 15 12 13 14 15 16 17 18 19 16 17 18 19 20 21 22 23 20 21 22 23
+stack|a|a|2	int64	2,3,2,4	0 1 2 3 0 1 2 3 4 5 6 7 4 5 6 7 8 9 10 11 8 9 10 11 12 13 14 15 12 13 14 15 16 17 18 19 16 17 18 19 20 21 22 23 20 21 22 23
+expand_dims|a|2	int64	2,3,1,4	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+squeeze_axis|one|2	float64	1,1	5.0
+split_two|a|2	int64	2,3,2	2 3 6 7 10 11 14 15 18 19 22 23
+split_at|a|2	int64	2,3,2	1 2 5 6 9 10 13 14 17 18 21 22
+concatenate|a|a|-1	int64	2,3,8	0 1 2 3 0 1 2 3 4 5 6 7 4 5 6 7 8 9 10 11 8 9 10 11 12 13 14 15 12 13 14 15 16 17 18 19 16 17 18 19 20 21 22 23 20 21 22 23
+stack|a|a|-1	int64	2,3,4,2	0 0 1 1 2 2 3 3 4 4 5 5 6 6 7 7 8 8 9 9 10 10 11 11 12 12 13 13 14 14 15 15 16 16 17 17 18 18 19 19 20 20 21 21 22 22 23 23
+expand_dims|a|-1	int64	2,3,4,1	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+squeeze_axis|one|-1	float64	1,1	5.0
+split_two|a|-1	int64	2,3,2	2 3 6 7 10 11 14 15 18 19 22 23
+split_at|a|-1	int64	2,3,2	1 2 5 6 9 10 13 14 17 18 21 22
+concatenate|a|a|3	error		
+stack|a|a|3	int64	2,3,4,2	0 0 1 1 2 2 3 3 4 4 5 5 6 6 7 7 8 8 9 9 10 10 11 11 12 12 13 13 14 14 15 15 16 16 17 17 18 18 19 19 20 20 21 21 22 22 23 23
+expand_dims|a|3	int64	2,3,4,1	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+squeeze_axis|one|3	error		
+split_two|a|3	error		
+split_at|a|3	error		
+concatenate|f32|i32|0	float64	6,4	0.2800000011920929 -0.17000000178813934 0.8700000047683716 -1.1299999952316284 -0.41999998688697815 0.23999999463558197 1.7999999523162842 -0.7599999904632568 -1.0800000429153442 -0.5600000023841858 0.9700000286102295 -0.23999999463558197 -8.0 -6.0 -5.0 -8.0 0.0 -9.0 0.0 3.0 1.0 -1.0 -5.0 7.0
+concatenate|empty|flags|0	float64	2,3	1.0 0.0 1.0 1.0 1.0 1.0
+concatenate|a|b|0	error		
+concatenate|scalar|scalar|0	error		
+stack|a|b|0	error		
+squeeze|one	float64		5.0
+squeeze|a	int64	2,3,4	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+unique|a	int64	24	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+clip|a	int64	2,3,4	1 1 2 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+sort|a|0	int64	2,3,4	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+argsort|a|0	int64	2,3,4	0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1
+sort|a|1	int64	2,3,4	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+argsort|a|1	int64	2,3,4	0 0 0 0 1 1 1 1 2 2 2 2 0 0 0 0 1 1 1 1 2 2 2 2
+sort|a|-1	int64	2,3,4	0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+argsort|a|-1	int64	2,3,4	0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3
+unique|b	float64	19	-7.3 -2.7 -2.4 -1.8 -1.7 -1.6 -1.2 -1.0 -0.9 -0.3 0.4 0.6 0.8 1.4 1.6 2.3 2.9 3.4 5.4
+clip|b	float64	4,5	1.0 1.0 1.0 1.0 3.0 3.0 1.0 2.3 1.0 1.0 2.9 1.0 1.0 1.0 1.4 1.0 1.6 1.0 1.0 1.0
+sort|b|0	float64	4,5	-0.3 -1.6 -1.8 -7.3 -2.7 0.6 -1.0 -1.2 -2.4 -1.7 2.9 -0.9 -1.0 0.4 1.4 3.4 1.6 2.3 0.8 5.4
+argsort|b|0	int64	4,5	3 0 3 0 3 0 1 0 2 1 2 2 2 3 2 1 3 1 1 0
+sort|b|1	float64	4,5	-7.3 -1.6 -1.2 0.6 5.4 -1.7 -1.0 0.8 2.3 3.4 -2.4 -1.0 -0.9 1.4 2.9 -2.7 -1.8 -0.3 0.4 1.6
+argsort|b|1	int64	4,5	3 1 2 0 4 4 1 3 2 0 3 2 1 4 0 4 2 0 3 1
+sort|b|-1	float64	4,5	-7.3 -1.6 -1.2 0.6 5.4 -1.7 -1.0 0.8 2.3 3.4 -2.4 -1.0 -0.9 1.4 2.9 -2.7 -1.8 -0.3 0.4 1.6
+argsort|b|-1	int64	4,5	3 1 2 0 4 4 1 3 2 0 3 2 1 4 0 4 2 0 3 1
+unique|ties	int64	4	0 1 2 3
+clip|ties	int64	5,6	1 1 2 2 2 3 3 3 3 1 3 3 1 1 2 2 2 1 1 1 3 1 1 3 2 2 1 3 2 2
+sort|ties|0	int64	5,6	0 0 1 0 1 0 1 1 2 1 2 2 1 1 2 2 2 3 2 2 3 2 2 3 3 3 3 3 3 3
+argsort|ties|0	int64	5,6	2 3 4 3 3 2 0 0 0 1 0 4 3 2 2 0 2 0 4 4 1 2 4 1 1 1 3 4 1 3
+sort|ties|1	int64	5,6	1 1 2 2 2 3 1 3 3 3 3 3 0 0 1 2 2 2 0 0 1 1 3 3 1 2 2 2 2 3
+argsort|ties|1	int64	5,6	0 1 2 3 4 5 3 0 1 2 4 5 0 5 1 2 3 4 1 3 0 4 2 5 2 0 1 4 5 3
+sort|ties|-1	int64	5,6	1 1 2 2 2 3 1 3 3 3 3 3 0 0 1 2 2 2 0 0 1 1 3 3 1 2 2 2 2 3
+argsort|ties|-1	int64	5,6	0 1 2 3 4 5 3 0 1 2 4 5 0 5 1 2 3 4 1 3 0 4 2 5 2 0 1 4 5 3
+unique|f32	float32	12	-1.1299999952316284 -1.0800000429153442 -0.7599999904632568 -0.5600000023841858 -0.41999998688697815 -0.23999999463558197 -0.17000000178813934 0.23999999463558197 0.2800000011920929 0.8700000047683716 0.9700000286102295 1.7999999523162842
+clip|f32	float32	3,4	1.0 1.0 1.0 1.0 1.0 1.0 1.7999999523162842 1.0 1.0 1.0 1.0 1.0
+sort|f32|0	float32	3,4	-1.0800000429153442 -0.5600000023841858 0.8700000047683716 -1.1299999952316284 -0.41999998688697815 -0.17000000178813934 0.9700000286102295 -0.7599999904632568 0.2800000011920929 0.23999999463558197 1.7999999523162842 -0.23999999463558197
+argsort|f32|0	int64	3,4	2 2 0 0 1 0 2 1 0 1 1 2
+sort|f32|1	float32	3,4	-1.1299999952316284 -0.17000000178813934 0.2800000011920929 0.8700000047683716 -0.7599999904632568 -0.41999998688697815 0.23999999463558197 1.7999999523162842 -1.0800000429153442 -0.5600000023841858 -0.23999999463558197 0.9700000286102295
+argsort|f32|1	int64	3,4	3 1 0 2 3 0 1 2 0 1 3 2
+sort|f32|-1	float32	3,4	-1.1299999952316284 -0.17000000178813934 0.2800000011920929 0.8700000047683716 -0.7599999904632568 -0.41999998688697815 0.23999999463558197 1.7999999523162842 -1.0800000429153442 -0.5600000023841858 -0.23999999463558197 0.9700000286102295
+argsort|f32|-1	int64	3,4	3 1 0 2 3 0 1 2 0 1 3 2
+unique|i32	int32	9	-9 -8 -6 -5 -1 0 1 3 7
+clip|i32	int32	3,4	1 1 1 1 1 1 1 3 1 1 1 3
+sort|i32|0	int32	3,4	-8 -9 -5 -8 0 -6 -5 3 1 -1 0 7
+argsort|i32|0	int64	3,4	0 1 0 0 1 0 2 1 2 2 1 2
+sort|i32|1	int32	3,4	-8 -8 -6 -5 -9 0 0 3 -5 -1 1 7
+argsort|i32|1	int64	3,4	0 3 1 2 1 0 2 3 2 1 0 3
+sort|i32|-1	int32	3,4	-8 -8 -6 -5 -9 0 0 3 -5 -1 1 7
+argsort|i32|-1	int64	3,4	0 3 1 2 1 0 2 3 2 1 0 3
+unique|flags	bool	2	False True
+clip|flags	int64	2,3	1 1 1 1 1 1
+sort|flags|0	bool	2,3	True False True True True True
+argsort|flags|0	int64	2,3	0 0 0 1 1 1
+sort|flags|1	bool	2,3	False True True True True True
+argsort|flags|1	int64	2,3	1 0 2 0 1 2
+sort|flags|-1	bool	2,3	False True True True True True
+argsort|flags|-1	int64	2,3	1 0 2 0 1 2
+unique|nans	float64	6	-inf 0.0 1.0 3.0 inf nan
+clip|nans	float64	2,3	1.0 nan 3.0 1.0 1.0 3.0
+sort|nans|0	float64	2,3	-inf 0.0 3.0 1.0 nan inf
+argsort|nans|0	int64	2,3	1 1 0 0 0 1
+sort|nans|1	float64	2,3	1.0 3.0 nan -inf 0.0 inf
+argsort|nans|1	int64	2,3	0 2 1 0 1 2
+sort|nans|-1	float64	2,3	1.0 3.0 nan -inf 0.0 inf
+argsort|nans|-1	int64	2,3	0 2 1 0 1 2
+unique|empty	float64	0	
+clip|empty	float64	0,3	
+sort|empty|0	float64	0,3	
+argsort|empty|0	int64	0,3	
+sort|empty|1	float64	0,3	
+argsort|empty|1	int64	0,3	
+sort|empty|-1	float64	0,3	
+argsort|empty|-1	int64	0,3	
+unique|line	int64	10	0 1 2 3 4 5 6 7 8 9
+clip|line	int64	10	1 1 2 3 3 3 3 3 3 3
+sort|line|0	int64	10	0 1 2 3 4 5 6 7 8 9
+argsort|line|0	int64	10	0 1 2 3 4 5 6 7 8 9
+sort|line|1	error		
+argsort|line|1	error		
+sort|line|-1	int64	10	0 1 2 3 4 5 6 7 8 9
+argsort|line|-1	int64	10	0 1 2 3 4 5 6 7 8 9
+clip_float|a	float64	2,3,4	1.5 1.5 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0 9.5 9.5 9.5 9.5 9.5 9.5 9.5 9.5 9.5 9.5 9.5 9.5 9.5 9.5
+softmax|b|0	float64	4,5	0.03593838866819016 0.03405020164344725 0.027866279259375987 0.0001773645311319646 0.9809265859103051 0.590994107170784 0.06204351257161305 0.9228044320813694 0.5843217855019444 0.0008093673553970075 0.3584560457085744 0.06856868574940758 0.034035950347063366 0.023818243809633405 0.017966297123892028 0.014611458452451475 0.8353376000355321 0.015293338312191172 0.3916826061572902 0.0002977496104058592
+softmax|b|1	float64	4,5	0.008144191920526617 0.0009024021871033508 0.0013462258699262774 3.0194065467943412e-06 0.989604160615897 0.7014990165059061 0.008612541867311228 0.2335087378374579 0.05210284206972972 0.00427686171959498 0.7869464859075163 0.01760460029924828 0.015929301080326898 0.003928117284120365 0.17559149542878819 0.09986522924480525 0.6676883811847886 0.02228294459465305 0.20110387577388636 0.009059569201866713
+softmax|b|-1	float64	4,5	0.008144191920526617 0.0009024021871033508 0.0013462258699262774 3.0194065467943412e-06 0.989604160615897 0.7014990165059061 0.008612541867311228 0.2335087378374579 0.05210284206972972 0.00427686171959498 0.7869464859075163 0.01760460029924828 0.015929301080326898 0.003928117284120365 0.17559149542878819 0.09986522924480525 0.6676883811847886 0.02228294459465305 0.20110387577388636 0.009059569201866713
+in|square	float64	5,5	0.0 0.09 1.0 2.37 0.27 -0.28 -0.77 0.65 -0.2 -0.18 -0.11 0.65 -1.07 -1.53 -2.43 1.2 0.07 1.51 -0.01 -0.74 0.48 -0.08 -1.25 -0.89 1.77
+in|square32	float32	5,5	0.0 0.09000000357627869 1.0 2.369999885559082 0.27000001072883606 -0.2800000011920929 -0.7699999809265137 0.6499999761581421 -0.20000000298023224 -0.18000000715255737 -0.10999999940395355 0.6499999761581421 -1.0700000524520874 -1.5299999713897705 -2.430000066757202 1.2000000476837158 0.07000000029802322 1.5099999904632568 -0.009999999776482582 -0.7400000095367432 0.47999998927116394 -0.07999999821186066 -1.25 -0.8899999856948853 1.7699999809265137
+in|whole	int64	2,2	2 1 7 4
+in|singular	float64	2,2	1.0 2.0 2.0 4.0
+in|right1	float64	5	0.35 0.42 -0.28 -0.69 0.89
+in|right2	float64	5,2	-0.1 -0.76 -0.13 -0.91 0.19 1.13 -0.84 1.43 -0.67 0.15
+in|no_rows	float64	0,0	
+inv|square	float64	5,5	1.0134260447883483 0.694163217045846 0.7689673703490084 0.5801008430346882 1.214231458061671 -1.3430921183430673 -2.1510419275080204 -0.9907705988877772 -0.036922920431708 -1.3895187522121908 -1.014283122512443 -0.7291922701397734 -0.8698604992138048 0.16755682376058656 -1.0435972480528313 0.9654371979409732 0.4545138318305634 0.47621743655959686 -0.06116197251804758 0.5271711624078552 -0.5663879479881018 -0.5718953252701484 -0.6281684130834807 -0.07140698538503733 -0.2990434042766243
+det|square	float64		-5.365254364599999
+norm|square	float64		5.261786768769711
+inv|square32	float32	5,5	1.0134259462356567 0.6941631436347961 0.7689672708511353 0.5801008343696594 1.2142313718795776 -1.3430920839309692 -2.1510419845581055 -0.9907705187797546 -0.03692293539643288 -1.3895187377929688 -1.0142830610275269 -0.7291922569274902 -0.8698604702949524 0.16755680739879608 -1.0435972213745117 0.9654372334480286 0.4545138478279114 0.47621744871139526 -0.06116196885704994 0.5271711945533752 -0.5663878917694092 -0.5718953013420105 -0.6281683444976807 -0.07140699028968811 -0.29904335737228394
+det|square32	float32		-5.3652544021606445
+norm|square32	float32		5.261786937713623
+inv|whole	float64	2,2	4.000000000000002 -1.0000000000000004 -7.0000000000000036 2.000000000000001
+det|whole	float64		0.9999999999999996
+norm|whole	float64		8.366600265340756
+inv|singular	error		
+det|singular	float64		0.0
+norm|singular	float64		5.0
+inv|b	error		
+det|b	error		
+norm|b	float64		11.809741741460734
+inv|a	error		
+det|a	error		
+norm|a	float64		65.75712889109438
+inv|no_rows	float64	0,0	
+det|no_rows	float64		1.0
+norm|no_rows	float64		0.0
+norm_axis|b|1	float64	4	9.317188417113824 4.623851208678757 4.235563716909474 3.6523964735499352
+solve|square|right1	float64	5	1.1113332191184073 -2.3072989576558354 -1.4621146657200188 0.9068420419919341 -0.47942247263644316
+solve|square|right2	float64	5,2	-1.3462998073789407 0.4787197311923694 1.1876910657664745 1.5973997981806705 0.5894122367552961 0.5345444455947651 -0.36697782688385017 -0.6176001004282377 0.2719741371868377 0.09408077994036224
+solve|singular|whole	error		
+solve|square|whole	error		
+eye|3	float64	3,3	1.0 0.0 0.0 0.0 1.0 0.0 0.0 0.0 1.0
+arange_float|0	float64	10	0.0 0.1 0.2 0.30000000000000004 0.4 0.5 0.6000000000000001 0.7000000000000001 0.8 0.9
+arange_back|0	int64	3	5 3 1
+linspace|0	float64	7	0.0 0.16666666666666666 0.3333333333333333 0.5 0.6666666666666666 0.8333333333333333 1.0

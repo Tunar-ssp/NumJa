@@ -33,6 +33,11 @@ class Cases:
         except (ValueError, IndexError, TypeError, np.linalg.LinAlgError):
             self.lines.append(f"{name}\terror\t\t")
 
+    def text(self, name):
+        """The printed text of an input. New lines are saved as \\n."""
+        text = str(self.inputs[name.split("|")[1]]).replace("\n", "\\n")
+        self.lines.append(f"{name}\ttext\t\t{text}")
+
     def write(self, name, array):
         shape = ",".join(str(n) for n in array.shape)
         values = " ".join(repr(v) for v in array.ravel().tolist())
@@ -160,5 +165,185 @@ def arrays_core():
     c.save("arrays_core.tsv")
 
 
+def arrays_syntax():
+    c = Cases()
+    rng = np.random.default_rng(2)
+    c.add_input("a", np.arange(24).reshape(2, 3, 4))
+    c.add_input("b", np.round(rng.normal(size=(4, 5)) * 3, 1))
+    c.add_input("ties", rng.integers(0, 4, size=(5, 6)))
+    c.add_input("f32", np.round(rng.normal(size=(3, 4)), 2).astype("float32"))
+    c.add_input("i32", rng.integers(-9, 9, size=(3, 4)).astype("int32"))
+    c.add_input("flags", np.array([[True, False, True], [True, True, True]]))
+    c.add_input("nans", np.array([[1.0, np.nan, 3.0], [-np.inf, 0.0, np.inf]]))
+    c.add_input("line", np.arange(10))
+    c.add_input("one", np.array([[[5.0]]]))
+    c.add_input("empty", np.zeros((0, 3)))
+    c.add_input("scalar", np.array(2.5))
+
+    # Slices, right and wrong ones.
+    slices = ["1", "-1", ":", "::2", "::-1", "1:3", "-2:", ":-1", "1::2", "8:2:-2", "-1:-4:-1", "20:", ":20", "-20:3",
+              "20::-1", ":-20:-1", "5:2", "2:5:-1", "::100", "::-100", "...", "0:0", "10", "-11", "::0"]
+    for text in slices:
+        c.case(f"slice|line|{text}", lambda a: eval(f"a[{text}]"))
+    slices = ["1:3, :, -1", "0, ...", "..., 0", "..., ::-1", "1, ..., 2", ":, 1", "::-1, ::-1, ::-1", "-1, -1, -1",
+              "0, 1:, ::2", "1, 1, 1, ...", "..., 1, 1, 1", "0,", "0, 0, 0, 0", "..., ...", "5", ":, 3", ":, 5:, :"]
+    for text in slices:
+        c.case(f"slice|a|{text}", lambda a: eval(f"a[{text}]"))
+    c.case("slice|scalar|...", lambda a: a[...])
+    c.case("slice|scalar|0", lambda a: a[0])
+    c.case("slice|empty|::-1", lambda a: a[::-1])
+    c.case("slice|empty|0", lambda a: a[0])
+
+    def assign(a, text, value):
+        a = a.copy()
+        exec(f"a[{text}] = value")
+        return a
+    for text in ["0, :", "::-1", "..., -1", "1, 1, 1", ":, ::2, 1:3"]:
+        c.case(f"set|a|{text}", lambda a: assign(a, text, 5))
+    c.case("set_reversed|line", lambda a: a[::-1].copy())
+
+    # Comparisons, masks and where.
+    for op, symbol in [("gt", ">"), ("ge", ">="), ("lt", "<"), ("le", "<="), ("eq", "=="), ("ne", "!=")]:
+        c.case(f"{op}|nans|nans", lambda a, b: eval(f"a {symbol} b"))
+        c.case(f"{op}|f32|i32", lambda a, b: eval(f"a {symbol} b"))
+        c.case(f"{op}|a|line", lambda a, b: eval(f"a {symbol} b") if a.shape[-1] == b.shape[-1] else np.add(a, b))
+        for x in ["a", "b", "f32", "i32", "flags", "nans", "empty"]:
+            c.case(f"{op}_zero|{x}", lambda a: eval(f"a {symbol} 0"))
+            c.case(f"{op}_half|{x}", lambda a: eval(f"a {symbol} 0.5"))
+    for x in ["a", "b", "f32", "i32", "nans", "empty"]:
+        c.case(f"mask_positive|{x}", lambda a: a[a > 0])
+        c.case(f"mask_none|{x}", lambda a: a[a != a - 0] if x != "nans" else a[np.isnan(a)])
+        c.case(f"where_positive|{x}", lambda a: np.where(a > 0, a, -1))
+        c.case(f"where_float|{x}", lambda a: np.where(a > 0, 0.5, a))
+        c.case(f"set_mask|{x}", lambda a: np.where(a > 0, 9, a).astype(a.dtype))
+    c.add_input("rows", np.array([True, False]))
+    c.add_input("rows3", np.array([True, False, True]))
+    c.case("mask|a|rows", lambda a, m: a[m])
+    c.case("mask|a|rows3", lambda a, m: a[m])
+    c.case("mask|a|flags", lambda a, m: a[m])
+    c.add_input("picks", np.array([[1, 0], [-1, 1]]))
+    c.add_input("bad_picks", np.array([7]))
+    c.case("mask|a|picks", lambda a, m: a[m])
+    c.case("mask|a|bad_picks", lambda a, m: a[m])
+    c.case("where|flags|rows3|nans", np.where)
+    c.case("where|flags|line|nans", np.where)
+    c.case("and|flags|rows3", np.logical_and)
+    c.case("or|flags|rows3", np.logical_or)
+    c.case("not|flags", np.logical_not)
+
+    # Results along an axis.
+    for op in ["sum", "mean", "std", "var", "max", "min", "argmax", "argmin", "any", "all"]:
+        function = getattr(np, op)
+        for x in ["a", "b", "ties", "f32", "i32", "flags", "nans", "one", "empty", "scalar"]:
+            c.case(f"{op}|{x}", lambda a: function(a))
+            if x == "scalar":
+                # NumPy is not consistent here: sum accepts axis=0 without any axis, mean does not.
+                # NumJa always gives an error, so there is nothing to compare.
+                continue
+            for axis in [0, 1, 2, -1, -3]:
+                c.case(f"{op}|{x}|{axis}", lambda a: function(a, axis=axis))
+                c.case(f"{op}_keepdims|{x}|{axis}", lambda a: function(a, axis=axis, keepdims=True))
+        c.case(f"{op}_of_transposed|a|1", lambda a: function(a.T, axis=1))
+    c.case("var_ddof|b|1", lambda a: np.var(a, axis=1, ddof=1))
+    c.case("chain|a|a", lambda a, b: ((a + b) * 2).T.sum(axis=0))
+
+    # Joining, cutting and sorting.
+    for axis in [0, 1, 2, -1, 3]:
+        c.case(f"concatenate|a|a|{axis}", lambda a, b: np.concatenate([a, b], axis=axis))
+        c.case(f"stack|a|a|{axis}", lambda a, b: np.stack([a, b], axis=axis))
+        c.case(f"expand_dims|a|{axis}", lambda a: np.expand_dims(a, axis))
+        c.case(f"squeeze_axis|one|{axis}", lambda a: np.squeeze(a, axis))
+        c.case(f"split_two|a|{axis}", lambda a: np.split(a, 2, axis)[1])
+        c.case(f"split_at|a|{axis}", lambda a: np.split(a, [1, -1], axis)[1])
+    c.case("concatenate|f32|i32|0", lambda a, b: np.concatenate([a, b]))
+    c.case("concatenate|empty|flags|0", lambda a, b: np.concatenate([a, b]))
+    c.case("concatenate|a|b|0", lambda a, b: np.concatenate([a, b]))
+    c.case("concatenate|scalar|scalar|0", lambda a, b: np.concatenate([a, b]))
+    c.case("stack|a|b|0", lambda a, b: np.stack([a, b]))
+    c.case("squeeze|one", np.squeeze)
+    c.case("squeeze|a", np.squeeze)
+    for x in ["a", "b", "ties", "f32", "i32", "flags", "nans", "empty", "line"]:
+        c.case(f"unique|{x}", np.unique)
+        c.case(f"clip|{x}", lambda a: np.clip(a, 1, 3) if a.dtype != bool else np.clip(a.astype(int), 1, 3))
+        for axis in [0, 1, -1]:
+            c.case(f"sort|{x}|{axis}", lambda a: np.sort(a, axis=axis))
+            c.case(f"argsort|{x}|{axis}", lambda a: np.argsort(a, axis=axis, kind="stable"))
+    c.case("clip_float|a", lambda a: np.clip(a, 1.5, 9.5))
+    for axis in [0, 1, -1]:
+        c.case(f"softmax|b|{axis}", lambda a: np.exp(a) / np.exp(a).sum(axis=axis, keepdims=True))
+
+    # Linear algebra.
+    square = np.round(rng.normal(size=(5, 5)), 2)
+    square[0, 0] = 0  # needs a row swap
+    c.add_input("square", square)
+    c.add_input("square32", square.astype("float32"))
+    c.add_input("whole", np.array([[2, 1], [7, 4]]))
+    c.add_input("singular", np.array([[1.0, 2.0], [2.0, 4.0]]))
+    c.add_input("right1", np.round(rng.normal(size=5), 2))
+    c.add_input("right2", np.round(rng.normal(size=(5, 2)), 2))
+    c.add_input("no_rows", np.zeros((0, 0)))
+    for x in ["square", "square32", "whole", "singular", "b", "a", "no_rows"]:
+        c.case(f"inv|{x}", np.linalg.inv)
+        c.case(f"det|{x}", np.linalg.det)
+        c.case(f"norm|{x}", np.linalg.norm)
+    c.case("norm_axis|b|1", lambda a: np.linalg.norm(a, axis=1))
+    c.case("solve|square|right1", np.linalg.solve)
+    c.case("solve|square|right2", np.linalg.solve)
+    c.case("solve|singular|whole", np.linalg.solve)
+    c.case("solve|square|whole", np.linalg.solve)
+
+    # Creating arrays.
+    c.case("eye|3", lambda: np.eye(3))
+    c.case("arange_float|0", lambda: np.arange(0, 1, 0.1))
+    c.case("arange_back|0", lambda: np.arange(5, 0, -2))
+    c.case("linspace|0", lambda: np.linspace(0, 1, 7))
+    c.save("arrays_syntax.tsv")
+
+
+def printing():
+    c = Cases()
+    rng = np.random.default_rng(3)
+    arrays = [
+        np.arange(24).reshape(2, 3, 4) / 7, np.arange(3), np.array([-5, 10, 100]), np.arange(40), np.arange(1000),
+        np.arange(1001), np.arange(1200).reshape(30, 40), np.arange(1500).reshape(3, 500), np.arange(2000).reshape(500, 4),
+        np.arange(1100.0) / 3, np.arange(3000).reshape(10, 10, 30), np.arange(1, 1300).reshape(3, 433) * 1.5,
+        np.array([1e10, 1]), np.array([1e-5, 1]), np.array([1e-5]), np.array([1e300, -1e-300]), np.array([1e8]),
+        np.array([99999999.0]), np.array([123456.789, 1]), np.array([1e16, 1]), np.array([0.0, 1234.5]),
+        np.array([1, np.nan, np.inf]), np.array([-np.inf, 1.25]), np.array([np.nan]), np.array([np.nan, 1e20]),
+        np.array([True, False]), np.array([True, True]), np.array([]), np.zeros((0, 3)), np.zeros((2, 0, 3)),
+        np.array(3.5), np.array(2.0), np.array(1e16), np.array(1e-5), np.array(123456789.123), np.array(-0.0), np.array(7),
+        np.array(True), np.array(np.nan), np.array(1.5e-7), np.array(0.0001),
+        np.array([0.1, 0.25], "f4"), np.array([1 / 3, 2 / 3], "f4"), np.array([1e10, 1], "f4"), np.array(0.1, "f4"),
+        np.array([[1.5, -2], [300, 4]]), np.array([-0.0, 0.0]), np.zeros((2, 2)), np.array([0.5, 0.123456789123]),
+        rng.normal(size=(3, 4)), rng.normal(size=20), rng.normal(size=(2, 12)) * 100, rng.normal(size=(4, 4)) * 1e-6,
+        rng.normal(size=(3, 3)).astype("f4"), np.arange(6, dtype="i4").reshape(2, 3), np.array([[[[1]]]]),
+        np.array([0.00012, 0.05]), np.array([999.9999999999, 1.0]), np.array([2**63 - 1, -2**63]),
+    ]
+    for i, array in enumerate(arrays):
+        c.add_input(f"p{i}", array)
+        c.text(f"print|p{i}")
+    c.save("printing.tsv")
+
+
+def npy_files():
+    """Files written by NumPy itself. The Java tests read them, and write the first ones again byte by byte."""
+    folder = os.path.join(OUTPUT, "npy")
+    os.makedirs(folder, exist_ok=True)
+    a = np.arange(24).reshape(2, 3, 4) / 7
+    arrays = {
+        "float64": a, "float32": a.astype("f4"), "int64": np.arange(12345), "int32": np.arange(6, dtype="i4").reshape(3, 2),
+        "bool": np.array([True, False, True]), "scalar": np.array(2.5), "empty": np.zeros((0, 3)),
+        "fortran": np.asfortranarray(a), "big_endian": a.astype(">f8"), "unsupported": np.array([1 + 2j]),
+    }
+    for name, array in arrays.items():
+        np.save(os.path.join(folder, name + ".npy"), array)
+    with open(os.path.join(folder, "version2.npy"), "wb") as f:
+        np.lib.format.write_array(f, a, version=(2, 0))
+    print("npy", len(arrays) + 1, "files")
+
+
 if __name__ == "__main__":
     arrays_core()
+    arrays_syntax()
+    printing()
+    npy_files()

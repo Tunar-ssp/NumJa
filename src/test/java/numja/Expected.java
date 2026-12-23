@@ -30,12 +30,14 @@ final class Expected {
         final String dtype;
         final int[] shape;
         final String[] values;
+        final String text;
 
-        Line(String text) {
-            String[] fields = text.split("\t", -1);
+        Line(String line) {
+            String[] fields = line.split("\t", -1);
             name = fields[0];
             dtype = fields[1];
             shape = ints(fields[2]);
+            text = fields[3];
             values = fields[3].isEmpty() ? new String[0] : fields[3].split(" ");
         }
     }
@@ -65,6 +67,10 @@ final class Expected {
             // A clear message of our own, not a crash inside Java.
             assertTrue(e instanceof numja.exceptions.NumJaException || e.getClass() == IllegalArgumentException.class,
                 "unclear error: " + e);
+            return;
+        }
+        if (line.dtype.equals("text")) {
+            assertEquals(line.text.replace("\\n", "\n"), operation.run(arrays, options).toString());
             return;
         }
         assertSame(toArray(line), operation.run(arrays, options));

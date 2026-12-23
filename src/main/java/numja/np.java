@@ -1,10 +1,13 @@
 package numja;
 
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 import java.lang.reflect.Array;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Random;
-import java.util.function.DoubleUnaryOperator;
+import java.util.List;
 import numja.exceptions.*;
 
 public class np {
@@ -13,6 +16,9 @@ public class np {
     public static final DType int64 = DType.int64;
     public static final DType float32 = DType.float32;
     public static final DType float64 = DType.float64;
+
+    public static final RandomGenerator random = new RandomGenerator();
+    public static final LinearAlgebra linalg = new LinearAlgebra();
 
     //------------------Creating arrays---------------------
     // Every method here copies its input. Whole numbers become int64, like in Python.
@@ -161,71 +167,99 @@ public class np {
         return new ndarray(values, float64, new int[] {num});
     }
 
-    // Uniform random numbers from 0 to 1.
-    public static ndarray random(int... shape) {
-        Random rand = new Random();
-        double[] values = new double[Shapes.size(shape)];
-        for (int i = 0; i < values.length; i++) {
-            values[i] = rand.nextDouble();
-        }
-        return new ndarray(values, float64, shape);
-    }
-
-    // Random numbers from the normal distribution (mean 0, standard deviation 1).
-    // Pass new Random(seed) to get the same numbers every run.
-    public static ndarray randn(Random rand, int... shape) {
-        double[] values = new double[Shapes.size(shape)];
-        for (int i = 0; i < values.length; i++) {
-            values[i] = rand.nextGaussian();
-        }
-        return new ndarray(values, float64, shape);
-    }
-
     //------------------Views---------------------
 
     public static ndarray transpose(ndarray a) { return a.transpose(); }
     public static ndarray reshape(ndarray a, int... shape) { return a.reshape(shape); }
     public static ndarray broadcastTo(ndarray a, int... shape) { return a.broadcastTo(shape); }
+    public static ndarray squeeze(ndarray a) { return Joining.squeeze(a); }
+    public static ndarray squeeze(ndarray a, int axis) { return Joining.squeeze(a, axis); }
+    public static ndarray expandDims(ndarray a, int axis) { return Joining.expandDims(a, axis); }
+
+    // Equal parts. They are views, so changing a part changes the original.
+    public static ndarray[] split(ndarray a, int sections) { return Joining.split(a, sections, 0); }
+    public static ndarray[] split(ndarray a, int sections, int axis) { return Joining.split(a, sections, axis); }
+    // Parts that are cut at the given indexes.
+    public static ndarray[] split(ndarray a, int[] indexes, int axis) { return Joining.split(a, indexes, axis); }
+
+    //------------------Joining and sorting---------------------
+
+    public static ndarray concatenate(ndarray... arrays) { return Joining.concatenate(arrays, 0); }
+    public static ndarray concatenate(ndarray[] arrays, int axis) { return Joining.concatenate(arrays, axis); }
+    public static ndarray stack(ndarray... arrays) { return Joining.stack(arrays, 0); }
+    public static ndarray stack(ndarray[] arrays, int axis) { return Joining.stack(arrays, axis); }
+
+    public static ndarray sort(ndarray a) { return Joining.sort(a, -1); }
+    public static ndarray sort(ndarray a, int axis) { return Joining.sort(a, axis); }
+    public static ndarray argsort(ndarray a) { return Joining.argsort(a, -1); }
+    public static ndarray argsort(ndarray a, int axis) { return Joining.argsort(a, axis); }
+    public static ndarray unique(ndarray a) { return Joining.unique(a); }
+
+    //------------------Conditions---------------------
+
+    // x where the condition is true, y everywhere else. All three broadcast.
+    public static ndarray where(ndarray condition, ndarray x, ndarray y) { return Masks.where(condition, x, y); }
+    public static ndarray where(ndarray condition, ndarray x, double y) { return where(condition, x, Elementwise.scalarFor(x, y)); }
+    public static ndarray where(ndarray condition, ndarray x, long y) { return where(condition, x, Elementwise.scalarFor(x, y)); }
+    public static ndarray where(ndarray condition, double x, ndarray y) { return where(condition, Elementwise.scalarFor(y, x), y); }
+    public static ndarray where(ndarray condition, long x, ndarray y) { return where(condition, Elementwise.scalarFor(y, x), y); }
+    public static ndarray where(ndarray condition, double x, double y) { return where(condition, full(new int[0], x), full(new int[0], y)); }
+    public static ndarray where(ndarray condition, long x, long y) { return where(condition, full(new int[0], x), full(new int[0], y)); }
+
+    public static ndarray logicalAnd(ndarray a, ndarray b) { return a.astype(bool).multiply(b.astype(bool)); }
+    public static ndarray logicalOr(ndarray a, ndarray b) { return a.astype(bool).add(b.astype(bool)); }
+    public static ndarray logicalNot(ndarray a) { return a.eq(0); }
+    public static ndarray isnan(ndarray a) { return a.ne(a); } // NaN is the only value that is not equal to itself
+
+    public static boolean arrayEqual(ndarray a, ndarray b) {
+        return Arrays.equals(a.shape, b.shape) && a.eq(b).all().itemLong() == 1;
+    }
+
+    // True if all values are almost equal, with NumPy's standard tolerances.
+    public static boolean allclose(ndarray a, ndarray b) {
+        ndarray close = abs(a.subtract(b)).le(abs(b).multiply(1e-5).add(1e-8));
+        return logicalOr(close, a.eq(b)).all().itemLong() == 1; // a.eq(b) is for infinity
+    }
 
     //------------------Two arrays, with broadcasting---------------------
 
     public static ndarray add(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.ADD, a, b); }
-    public static ndarray add(ndarray a, double b) { return Elementwise.binary(BinaryOp.ADD, a, b, false); }
-    public static ndarray add(ndarray a, long b) { return Elementwise.binary(BinaryOp.ADD, a, b, false); }
-    public static ndarray add(double a, ndarray b) { return Elementwise.binary(BinaryOp.ADD, b, a, true); }
-    public static ndarray add(long a, ndarray b) { return Elementwise.binary(BinaryOp.ADD, b, a, true); }
+    public static ndarray add(ndarray a, double b) { return add(a, Elementwise.scalarFor(a, b)); }
+    public static ndarray add(ndarray a, long b) { return add(a, Elementwise.scalarFor(a, b)); }
+    public static ndarray add(double a, ndarray b) { return add(Elementwise.scalarFor(b, a), b); }
+    public static ndarray add(long a, ndarray b) { return add(Elementwise.scalarFor(b, a), b); }
 
     public static ndarray subtract(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.SUBTRACT, a, b); }
-    public static ndarray subtract(ndarray a, double b) { return Elementwise.binary(BinaryOp.SUBTRACT, a, b, false); }
-    public static ndarray subtract(ndarray a, long b) { return Elementwise.binary(BinaryOp.SUBTRACT, a, b, false); }
-    public static ndarray subtract(double a, ndarray b) { return Elementwise.binary(BinaryOp.SUBTRACT, b, a, true); }
-    public static ndarray subtract(long a, ndarray b) { return Elementwise.binary(BinaryOp.SUBTRACT, b, a, true); }
+    public static ndarray subtract(ndarray a, double b) { return subtract(a, Elementwise.scalarFor(a, b)); }
+    public static ndarray subtract(ndarray a, long b) { return subtract(a, Elementwise.scalarFor(a, b)); }
+    public static ndarray subtract(double a, ndarray b) { return subtract(Elementwise.scalarFor(b, a), b); }
+    public static ndarray subtract(long a, ndarray b) { return subtract(Elementwise.scalarFor(b, a), b); }
 
     public static ndarray multiply(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.MULTIPLY, a, b); }
-    public static ndarray multiply(ndarray a, double b) { return Elementwise.binary(BinaryOp.MULTIPLY, a, b, false); }
-    public static ndarray multiply(ndarray a, long b) { return Elementwise.binary(BinaryOp.MULTIPLY, a, b, false); }
-    public static ndarray multiply(double a, ndarray b) { return Elementwise.binary(BinaryOp.MULTIPLY, b, a, true); }
-    public static ndarray multiply(long a, ndarray b) { return Elementwise.binary(BinaryOp.MULTIPLY, b, a, true); }
+    public static ndarray multiply(ndarray a, double b) { return multiply(a, Elementwise.scalarFor(a, b)); }
+    public static ndarray multiply(ndarray a, long b) { return multiply(a, Elementwise.scalarFor(a, b)); }
+    public static ndarray multiply(double a, ndarray b) { return multiply(Elementwise.scalarFor(b, a), b); }
+    public static ndarray multiply(long a, ndarray b) { return multiply(Elementwise.scalarFor(b, a), b); }
 
     public static ndarray divide(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.DIVIDE, a, b); }
-    public static ndarray divide(ndarray a, double b) { return Elementwise.binary(BinaryOp.DIVIDE, a, b, false); }
-    public static ndarray divide(ndarray a, long b) { return Elementwise.binary(BinaryOp.DIVIDE, a, b, false); }
-    public static ndarray divide(double a, ndarray b) { return Elementwise.binary(BinaryOp.DIVIDE, b, a, true); }
-    public static ndarray divide(long a, ndarray b) { return Elementwise.binary(BinaryOp.DIVIDE, b, a, true); }
+    public static ndarray divide(ndarray a, double b) { return divide(a, Elementwise.scalarFor(a, b)); }
+    public static ndarray divide(ndarray a, long b) { return divide(a, Elementwise.scalarFor(a, b)); }
+    public static ndarray divide(double a, ndarray b) { return divide(Elementwise.scalarFor(b, a), b); }
+    public static ndarray divide(long a, ndarray b) { return divide(Elementwise.scalarFor(b, a), b); }
 
     public static ndarray power(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.POWER, a, b); }
-    public static ndarray power(ndarray a, double b) { return Elementwise.binary(BinaryOp.POWER, a, b, false); }
-    public static ndarray power(ndarray a, long b) { return Elementwise.binary(BinaryOp.POWER, a, b, false); }
+    public static ndarray power(ndarray a, double b) { return power(a, Elementwise.scalarFor(a, b)); }
+    public static ndarray power(ndarray a, long b) { return power(a, Elementwise.scalarFor(a, b)); }
 
     public static ndarray maximum(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.MAXIMUM, a, b); }
-    public static ndarray maximum(ndarray a, double b) { return Elementwise.binary(BinaryOp.MAXIMUM, a, b, false); }
-    public static ndarray maximum(ndarray a, long b) { return Elementwise.binary(BinaryOp.MAXIMUM, a, b, false); }
+    public static ndarray maximum(ndarray a, double b) { return maximum(a, Elementwise.scalarFor(a, b)); }
+    public static ndarray maximum(ndarray a, long b) { return maximum(a, Elementwise.scalarFor(a, b)); }
     public static ndarray maximum(double a, ndarray b) { return maximum(b, a); }
     public static ndarray maximum(long a, ndarray b) { return maximum(b, a); }
 
     public static ndarray minimum(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.MINIMUM, a, b); }
-    public static ndarray minimum(ndarray a, double b) { return Elementwise.binary(BinaryOp.MINIMUM, a, b, false); }
-    public static ndarray minimum(ndarray a, long b) { return Elementwise.binary(BinaryOp.MINIMUM, a, b, false); }
+    public static ndarray minimum(ndarray a, double b) { return minimum(a, Elementwise.scalarFor(a, b)); }
+    public static ndarray minimum(ndarray a, long b) { return minimum(a, Elementwise.scalarFor(a, b)); }
 
     //------------------One array---------------------
 
@@ -236,13 +270,9 @@ public class np {
     public static ndarray cos(ndarray a) { return Elementwise.unary(a, Math::cos); }
     public static ndarray tanh(ndarray a) { return Elementwise.unary(a, Math::tanh); }
     public static ndarray abs(ndarray a) { return Elementwise.unary(a, Math::abs, Math::abs); }
+    public static ndarray clip(ndarray a, double min, double max) { return minimum(maximum(a, min), max); }
+    public static ndarray clip(ndarray a, long min, long max) { return minimum(maximum(a, min), max); }
     public static ndarray negative(ndarray a) { return Elementwise.unary(a, x -> -x, x -> -x); }
-
-    // 1 where the value is above the threshold, 0 everywhere else.
-    public static ndarray mask(ndarray a, double threshold) {
-        DoubleUnaryOperator above = x -> x > threshold ? 1.0 : 0.0;
-        return Elementwise.unary(a, above);
-    }
 
     // Softmax along the last axis, so every row of a batch becomes its own set of probabilities.
     public static ndarray softmax(ndarray a) {
@@ -275,43 +305,70 @@ public class np {
         return x.swapaxes(axis, -1);
     }
 
-    //------------------Whole-array results---------------------
+    //------------------Results along an axis---------------------
+    // Without an axis the whole array is used, and the result has 0 dimensions (see item()).
+    // keepdims leaves the used axis in the shape with size 1, so the result still broadcasts.
 
-    public static ndarray sum(ndarray a) {
-        if (a.dtype().isFloat()) {
-            double total = 0;
-            for (double value : a.toDoubleArray()) total += value;
-            return full(new int[0], total, a.dtype());
-        }
-        long total = 0;
-        for (long value : (long[]) a.astype(int64).data) total += value;
-        return full(new int[0], total);
+    public static ndarray sum(ndarray a) { return Reductions.reduceAll(a, Reductions.sumType(a), Reductions::sum); }
+    public static ndarray sum(ndarray a, int axis) { return sum(a, axis, false); }
+    public static ndarray sum(ndarray a, int axis, boolean keepdims) {
+        return Reductions.reduce(a, axis, keepdims, Reductions.sumType(a), Reductions::sum);
     }
 
-    public static ndarray mean(ndarray a) {
-        return sum(a).divide(a.size());
+    public static ndarray mean(ndarray a) { return Reductions.reduceAll(a, a.dtype().toFloat(), Reductions::mean); }
+    public static ndarray mean(ndarray a, int axis) { return mean(a, axis, false); }
+    public static ndarray mean(ndarray a, int axis, boolean keepdims) {
+        return Reductions.reduce(a, axis, keepdims, a.dtype().toFloat(), Reductions::mean);
     }
 
-    public static ndarray max(ndarray a) {
-        return a.flatten().get("" + argmax(a).itemLong()).copy();
+    public static ndarray max(ndarray a) { return Reductions.reduceAll(a, a.dtype(), Reductions::max); }
+    public static ndarray max(ndarray a, int axis) { return max(a, axis, false); }
+    public static ndarray max(ndarray a, int axis, boolean keepdims) {
+        return Reductions.reduce(a, axis, keepdims, a.dtype(), Reductions::max);
     }
 
-    public static ndarray min(ndarray a) {
-        return negative(max(negative(a)));
+    public static ndarray min(ndarray a) { return Reductions.reduceAll(a, a.dtype(), Reductions::min); }
+    public static ndarray min(ndarray a, int axis) { return min(a, axis, false); }
+    public static ndarray min(ndarray a, int axis, boolean keepdims) {
+        return Reductions.reduce(a, axis, keepdims, a.dtype(), Reductions::min);
     }
 
-    // The position of the largest value, counted as if the array was flat.
-    public static ndarray argmax(ndarray a) {
-        if (a.size() == 0) {
-            throw new InvalidShapeException("attempt to get argmax of an empty sequence");
-        }
-        ndarray flat = a.flatten();
-        int best = 0;
-        for (int i = 1; i < flat.size(); i++) {
-            if (flat.readDouble(i) > flat.readDouble(best)) best = i;
-        }
-        return full(new int[0], (long) best);
+    public static ndarray argmax(ndarray a) { return Reductions.reduceAll(a, int64, Reductions::argmax); }
+    public static ndarray argmax(ndarray a, int axis) { return argmax(a, axis, false); }
+    public static ndarray argmax(ndarray a, int axis, boolean keepdims) {
+        return Reductions.reduce(a, axis, keepdims, int64, Reductions::argmax);
     }
+
+    public static ndarray argmin(ndarray a) { return Reductions.reduceAll(a, int64, Reductions::argmin); }
+    public static ndarray argmin(ndarray a, int axis) { return argmin(a, axis, false); }
+    public static ndarray argmin(ndarray a, int axis, boolean keepdims) {
+        return Reductions.reduce(a, axis, keepdims, int64, Reductions::argmin);
+    }
+
+    public static ndarray any(ndarray a) { return Reductions.reduceAll(a, bool, Reductions::any); }
+    public static ndarray any(ndarray a, int axis) { return any(a, axis, false); }
+    public static ndarray any(ndarray a, int axis, boolean keepdims) {
+        return Reductions.reduce(a, axis, keepdims, bool, Reductions::any);
+    }
+
+    public static ndarray all(ndarray a) { return Reductions.reduceAll(a, bool, Reductions::all); }
+    public static ndarray all(ndarray a, int axis) { return all(a, axis, false); }
+    public static ndarray all(ndarray a, int axis, boolean keepdims) {
+        return Reductions.reduce(a, axis, keepdims, bool, Reductions::all);
+    }
+
+    public static ndarray var(ndarray a) { return var(a.reshape(a.size()), 0, false, 0); }
+    public static ndarray var(ndarray a, int axis) { return var(a, axis, false, 0); }
+    public static ndarray var(ndarray a, int axis, boolean keepdims) { return var(a, axis, keepdims, 0); }
+    public static ndarray var(ndarray a, int axis, boolean keepdims, int ddof) {
+        return Reductions.reduce(a, axis, keepdims, a.dtype().toFloat(), (x, start, step, length, out, position) ->
+            out.writeDouble(position, Reductions.variance(x, start, step, length, ddof)));
+    }
+
+    public static ndarray std(ndarray a) { return sqrt(var(a)); }
+    public static ndarray std(ndarray a, int axis) { return sqrt(var(a, axis)); }
+    public static ndarray std(ndarray a, int axis, boolean keepdims) { return sqrt(var(a, axis, keepdims)); }
+    public static ndarray std(ndarray a, int axis, boolean keepdims, int ddof) { return sqrt(var(a, axis, keepdims, ddof)); }
 
     //------------------Matrix Multiplication---------------------
 
@@ -329,32 +386,17 @@ public class np {
     }
 
     //-------------Saving and Loading------------
-    public static void save(ndarray arr, String filename) throws IOException {
-        if (!filename.endsWith(".njz")) filename += ".njz";
-        if (arr.ndim() != 2) throw new InvalidShapeException("save(): only 2-dimensional arrays can be saved for now");
-
-        try (DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(filename)))) {
-            dos.writeInt(arr.shape[0]);
-            dos.writeInt(arr.shape[1]);
-            for (double value : arr.toDoubleArray()) {
-                dos.writeDouble(value);
-            }
-        }
+    // .npy files, the same format that NumPy uses. Like NumPy, save adds ".npy" to the name if it is missing.
+    public static void save(String filename, ndarray a) throws IOException {
+        NpyFile.save(Path.of(filename.endsWith(".npy") ? filename : filename + ".npy"), a);
     }
 
     public static ndarray load(String filename) throws IOException {
-        try (DataInputStream dis = new DataInputStream(new BufferedInputStream(new FileInputStream(filename)))) {
-            ndarray result = zeros(dis.readInt(), dis.readInt());
-            double[] values = (double[]) result.data;
-            for (int i = 0; i < values.length; i++) {
-                values[i] = dis.readDouble();
-            }
-            return result;
-        }
+        return NpyFile.load(Path.of(filename));
     }
 
     public static ndarray loadCSV(String path, boolean hasHeader) throws IOException {
-        java.util.List<double[]> rows = new java.util.ArrayList<>();
+        List<double[]> rows = new ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(path))) {
             if (hasHeader) br.readLine();
             String line;

@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.util.Random;
 import numja.exceptions.InvalidShapeException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -16,8 +15,8 @@ class CoreJaTest {
 
     @Test
     void forwardReturnsProbabilitiesForEverySample() {
-        CoreJa model = new CoreJa(4, 5, 3, new Random(1));
-        ndarray p = model.forward(np.randn(new Random(2), 6, 4));
+        CoreJa model = new CoreJa(4, 5, 3, new RandomGenerator(1));
+        ndarray p = model.forward(new RandomGenerator(2).randn(6, 4));
         assertArrayEquals(new int[] {6, 3}, p.shape());
         for (int i = 0; i < 6; i++) {
             assertEquals(1.0, p.get(i, 0) + p.get(i, 1) + p.get(i, 2), 1e-12);
@@ -42,7 +41,7 @@ class CoreJaTest {
 
     @Test
     void weightsStartWithHeAndXavierSizes() {
-        CoreJa model = new CoreJa(784, 256, 10, new Random(3));
+        CoreJa model = new CoreJa(784, 256, 10, new RandomGenerator(3));
         checkMeanAndStd(model.W1, Math.sqrt(2.0 / 784));
         checkMeanAndStd(model.W2, Math.sqrt(2.0 / (256 + 10)));
         assertTrue(model.W1.min().item() < 0, "some weights must be negative");
@@ -58,8 +57,8 @@ class CoreJaTest {
     // Compares backward() with the slope measured by moving each weight a tiny bit.
     @Test
     void gradientsAreCorrectForABatch() {
-        CoreJa model = new CoreJa(4, 6, 3, new Random(5));
-        ndarray input = np.randn(new Random(6), 7, 4);
+        CoreJa model = new CoreJa(4, 6, 3, new RandomGenerator(5));
+        ndarray input = new RandomGenerator(6).randn(7, 4);
         ndarray target = np.zeros(7, 3);
         for (int i = 0; i < 7; i++) {
             target.set(i, i % 3, 1);
@@ -92,7 +91,7 @@ class CoreJaTest {
 
     @Test
     void biasKeepsItsShapeAfterABatchStep() {
-        CoreJa model = new CoreJa(4, 3, 2, new Random(1));
+        CoreJa model = new CoreJa(4, 3, 2, new RandomGenerator(1));
         model.backward(model.forward(np.ones(5, 4)).subtract(np.zeros(5, 2)));
         model.step(0.1);
         assertArrayEquals(new int[] {1, 3}, model.b1.shape());
@@ -103,7 +102,7 @@ class CoreJaTest {
     void learnsXor() {
         ndarray input = np.array(new double[][] {{0, 0}, {0, 1}, {1, 0}, {1, 1}});
         ndarray target = np.array(new double[][] {{1, 0}, {0, 1}, {0, 1}, {1, 0}});
-        CoreJa model = new CoreJa(2, 16, 2, new Random(4));
+        CoreJa model = new CoreJa(2, 16, 2, new RandomGenerator(4));
         for (int i = 0; i < 2000; i++) {
             model.backward(model.forward(input).subtract(target));
             model.step(0.5);
@@ -114,9 +113,9 @@ class CoreJaTest {
     @Test
     void saveAndLoadKeepTheWeights(@TempDir Path folder) throws IOException {
         String name = folder.resolve("model").toString();
-        CoreJa saved = new CoreJa(4, 3, 2, new Random(1));
+        CoreJa saved = new CoreJa(4, 3, 2, new RandomGenerator(1));
         saved.save(name);
-        CoreJa loaded = new CoreJa(4, 3, 2, new Random(2));
+        CoreJa loaded = new CoreJa(4, 3, 2, new RandomGenerator(2));
         loaded.load(name);
         assertEquals(saved.W1.get(3, 2), loaded.W1.get(3, 2));
         assertEquals(saved.b2.get(0, 1), loaded.b2.get(0, 1));
