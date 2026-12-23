@@ -37,11 +37,11 @@ public class CoreJa {
 
     private void initializeWeights(Random rand) {
         // He: relu turns about half of the values into 0, so the variance is 2/n instead of 1/n.
-        this.W1 = np.randn(inputSize, hiddenSize, rand).multiply(Math.sqrt(2.0 / inputSize));
+        this.W1 = np.randn(rand, inputSize, hiddenSize).multiply(Math.sqrt(2.0 / inputSize));
         this.b1 = np.zeros(1, hiddenSize);
 
         // Xavier: this layer is followed by softmax, not relu.
-        this.W2 = np.randn(hiddenSize, outputSize, rand).multiply(Math.sqrt(2.0 / (hiddenSize + outputSize)));
+        this.W2 = np.randn(rand, hiddenSize, outputSize).multiply(Math.sqrt(2.0 / (hiddenSize + outputSize)));
         this.b2 = np.zeros(1, outputSize);
     }
 
@@ -58,9 +58,9 @@ public class CoreJa {
     // Returns one row of probabilities per sample.
     public ndarray forward(ndarray input) {
         this.input_stored = input;
-        ndarray z1 = addBias(np.dot(input, this.W1), this.b1);
+        ndarray z1 = np.dot(input, this.W1).add(this.b1); // broadcasting adds b1 to every row
         this.a1 = relu(z1);
-        ndarray z2 = addBias(np.dot(this.a1, this.W2), this.b2);
+        ndarray z2 = np.dot(this.a1, this.W2).add(this.b2);
         return np.softmax(z2, 1);
     }
 
@@ -69,7 +69,7 @@ public class CoreJa {
     public double calculateLoss(ndarray prediction, ndarray target) {
         // A probability can round down to exactly 0, and log(0) is -infinity.
         ndarray safe = np.maximum(prediction, 1e-12);
-        return -np.sum(np.multiply(target, np.log(safe))) / prediction.shape()[0];
+        return -np.sum(np.multiply(target, np.log(safe))).item() / prediction.shape()[0];
     }
 
     // output_error is (prediction - target).
@@ -98,19 +98,6 @@ public class CoreJa {
         this.b2 = this.b2.subtract(this.db2.multiply(learningRate));
     }
 
-    // Adds the same (1, n) bias to every row. Broadcasting will replace this.
-    private static ndarray addBias(ndarray z, ndarray bias) {
-        int rows = z.shape()[0];
-        int columns = z.shape()[1];
-        ndarray result = np.zeros(rows, columns);
-        for (int i = 0; i < rows; i++) {
-            for (int j = 0; j < columns; j++) {
-                result.set(i, j, z.get(i, j) + bias.get(0, j));
-            }
-        }
-        return result;
-    }
-
     // One bias is shared by every sample, so its gradient is the sum over the samples.
     private static ndarray sumRows(ndarray a) {
         int rows = a.shape()[0];
@@ -125,7 +112,7 @@ public class CoreJa {
     }
 
     public int predict(ndarray output) {
-        return np.argmax(output);
+        return (int) np.argmax(output).itemLong();
     }
 
     public void save(String baseFilename) throws IOException {

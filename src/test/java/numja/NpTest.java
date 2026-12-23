@@ -136,15 +136,15 @@ class NpTest {
 
     @Test
     void randnHasMeanZeroAndStandardDeviationOne() {
-        ndarray a = np.randn(200, 500, new Random(1));
-        double mean = a.mean();
-        double std = Math.sqrt(np.power(a.subtract(mean), 2).mean());
+        ndarray a = np.randn(new Random(1), 200, 500);
+        double mean = a.mean().item();
+        double std = Math.sqrt(np.power(a.subtract(mean), 2).mean().item());
         assertEquals(0.0, mean, 0.02);
         assertEquals(1.0, std, 0.02);
     }
 
     @Test
     void randnWithTheSameSeedGivesTheSameNumbers() {
-        assertEquals(np.randn(2, 2, new Random(7)).get(1, 1), np.randn(2, 2, new Random(7)).get(1, 1));
+        assertEquals(np.randn(new Random(7), 2, 2).get(1, 1), np.randn(new Random(7), 2, 2).get(1, 1));
     }
 }

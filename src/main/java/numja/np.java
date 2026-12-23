@@ -1,555 +1,367 @@
 package numja;
-import java.util.Random;
+
 import java.io.*;
+import java.lang.reflect.Array;
+import java.util.Arrays;
+import java.util.Random;
+import java.util.function.DoubleUnaryOperator;
 import numja.exceptions.*;
+
 public class np {
+    public static final DType bool = DType.bool;
+    public static final DType int32 = DType.int32;
+    public static final DType int64 = DType.int64;
+    public static final DType float32 = DType.float32;
+    public static final DType float64 = DType.float64;
 
-    public static ndarray array(double[][] data) {
-        // Copy the input like NumPy does, so changing data later cannot change the array.
-        int columns = data.length == 0 ? 0 : data[0].length;
-        double[][] copy = new double[data.length][];
-        for (int i = 0; i < data.length; i++) {
-            if (data[i].length != columns) {
-                throw new InvalidShapeException("array(): all rows must have the same length, but row 0 has "
-                    + columns + " values and row " + i + " has " + data[i].length);
-            }
-            copy[i] = data[i].clone();
+    //------------------Creating arrays---------------------
+    // Every method here copies its input. Whole numbers become int64, like in Python.
+
+    public static ndarray array(double... values) {
+        return new ndarray(values.clone(), float64, new int[] {values.length});
+    }
+
+    public static ndarray array(float... values) {
+        return new ndarray(values.clone(), float32, new int[] {values.length});
+    }
+
+    public static ndarray array(long... values) {
+        return new ndarray(values.clone(), int64, new int[] {values.length});
+    }
+
+    public static ndarray array(int... values) {
+        return array(Arrays.stream(values).asLongStream().toArray());
+    }
+
+    public static ndarray array(boolean... values) {
+        return new ndarray(values.clone(), bool, new int[] {values.length});
+    }
+
+    // An empty array, float64 like np.array([]).
+    public static ndarray array() {
+        return zeros(0);
+    }
+
+    // Any depth of nested Java arrays: double[][], int[][][] ... A single number gives a 0-dimensional array.
+    public static ndarray array(Object nested) {
+        if (nested instanceof ndarray) return ((ndarray) nested).copy();
+
+        // Follow the first element of each level to find the shape.
+        int[] shape = new int[0];
+        Object level = nested;
+        Class<?> type = nested.getClass();
+        while (type.isArray()) {
+            int length = level == null ? 0 : Array.getLength(level);
+            shape = Arrays.copyOf(shape, shape.length + 1);
+            shape[shape.length - 1] = length;
+            level = length == 0 || type.getComponentType().isPrimitive() ? null : Array.get(level, 0);
+            type = type.getComponentType();
         }
-        return new ndarray(copy);
+        ndarray result = new ndarray(dtypeOf(type), shape);
+        copyNested(nested, result, 0, 0);
+        return result;
     }
 
-    // Every element-by-element operation on two arrays needs equal shapes.
-    private static void checkSameShape(String operation, ndarray a, ndarray b) {
-        int[] shapeA = a.shape();
-        int[] shapeB = b.shape();
-        if (shapeA[0] != shapeB[0] || shapeA[1] != shapeB[1]) {
-            throw new InvalidShapeException(operation + ": shapes " + shapeA[0] + "x" + shapeA[1]
-                + " and " + shapeB[0] + "x" + shapeB[1] + " must match");
+    private static DType dtypeOf(Class<?> type) {
+        if (type == double.class || type == Double.class) return float64;
+        if (type == float.class || type == Float.class) return float32;
+        if (type == int.class || type == Integer.class || type == long.class || type == Long.class) return int64;
+        if (type == boolean.class || type == Boolean.class) return bool;
+        throw new InvalidDTypeException("array(): cannot make an array from " + type.getSimpleName());
+    }
+
+    private static void copyNested(Object source, ndarray target, int axis, int position) {
+        if (axis == target.ndim()) {
+            if (source instanceof Boolean) target.writeLong(position, (Boolean) source ? 1 : 0);
+            else if (target.dtype().isFloat()) target.writeDouble(position, ((Number) source).doubleValue());
+            else target.writeLong(position, ((Number) source).longValue());
+            return;
+        }
+        int length = Array.getLength(source);
+        if (length != target.shape[axis]) {
+            throw new InvalidShapeException("array(): all rows must have the same length, but found "
+                + target.shape[axis] + " and " + length);
+        }
+        for (int i = 0; i < length; i++) {
+            copyNested(Array.get(source, i), target, axis + 1, position + i * target.strides[axis]);
         }
     }
 
-    // Softmax of each row, so every row of a batch becomes its own set of probabilities.
-    public static ndarray softmax(ndarray a) {
-        return softmax(a, 1);
+    public static ndarray zeros(int... shape) {
+        return new ndarray(float64, shape);
     }
 
-    // axis 1 (or -1): each row sums to 1.   axis 0 (or -2): each column sums to 1.
-    public static ndarray softmax(ndarray a, int axis) {
-        if (axis < -2 || axis > 1) {
-            throw new OutOfBoundsException("softmax(): axis " + axis + " is out of bounds for a 2-dimensional array");
+    public static ndarray zeros(int[] shape, DType dtype) {
+        return new ndarray(dtype, shape);
+    }
+
+    public static ndarray ones(int... shape) {
+        return full(shape, 1.0);
+    }
+
+    public static ndarray ones(int[] shape, DType dtype) {
+        return full(shape, 1.0, dtype);
+    }
+
+    public static ndarray full(int[] shape, double value) {
+        return full(shape, value, float64);
+    }
+
+    public static ndarray full(int[] shape, long value) {
+        ndarray result = new ndarray(int64, shape);
+        Arrays.fill((long[]) result.data, value);
+        return result;
+    }
+
+    public static ndarray full(int[] shape, double value, DType dtype) {
+        ndarray result = new ndarray(dtype, shape);
+        for (int i = 0; i < result.size(); i++) {
+            result.writeDouble(i, value);
         }
-        if (axis == 0 || axis == -2) {
-            return softmaxRows(a.transpose()).transpose();
+        return result;
+    }
+
+    public static ndarray eye(int n) {
+        ndarray result = zeros(n, n);
+        for (int i = 0; i < n; i++) {
+            result.set(i, i, 1.0);
         }
-        return softmaxRows(a);
-    }
-
-    private static ndarray softmaxRows(ndarray a) {
-        int r = a.shape()[0];
-        int c = a.shape()[1];
-        double[][] result = new double[r][c];
-
-        for (int i = 0; i < r; i++) {
-            // exp(1000) is infinity. Subtracting the max makes the largest exponent 0,
-            // and does not change the answer because the factor exp(-max) cancels out.
-            double max = Double.NEGATIVE_INFINITY;
-            for (int j = 0; j < c; j++) {
-                max = Math.max(max, a.get(i, j));
-            }
-            double sum = 0;
-            for (int j = 0; j < c; j++) {
-                result[i][j] = Math.exp(a.get(i, j) - max);
-                sum += result[i][j];
-            }
-            for (int j = 0; j < c; j++) {
-                result[i][j] /= sum;
-            }
-        }
-        return new ndarray(result);
-    }
-
-    public static int argmax(ndarray a) {
-        int r = a.shape()[0];
-        int c = a.shape()[1];
-        
-        double maxVal = Double.NEGATIVE_INFINITY;
-        int maxIndex = -1;
-
-        for (int i = 0; i < r; i++) {
-            for (int j = 0; j < c; j++) {
-                double current = a.get(i, j);
-                if (current > maxVal) {
-                    maxVal = current;
-                    maxIndex = (i * c) + j;
-                }
-            }
-        }
-        return maxIndex;
-    }
-
-    public static ndarray exp(ndarray a) {
-        int r = a.shape()[0];
-        int c = a.shape()[1];
-        double[][] result = new double[r][c];
-        
-        for (int i = 0; i < r; i++) {
-            for (int j = 0; j < c; j++) {
-                result[i][j] = Math.exp(a.get(i, j));
-            }
-        }
-        return new ndarray(result);
-    }
-
-    public static ndarray log(ndarray a) {
-        int r = a.shape()[0];
-        int c = a.shape()[1];
-        double[][] result = new double[r][c];
-
-        for (int i = 0; i < r; i++) {
-            for (int j = 0; j < c; j++) {
-                result[i][j] = Math.log(a.get(i, j));
-            }
-        }
-        return new ndarray(result);
-    }
-    public static ndarray maximum(ndarray a, ndarray b){
-        int[] shapeA = a.shape();
-        checkSameShape("Maximum", a, b);
-        int t_row = shapeA[0];
-        int t_col = shapeA[1];
-        
-        double[][] arr = new double[t_row][t_col];
-        for(int i = 0; i < t_row; i++){
-            for(int j = 0; j < t_col; j++){
-                arr[i][j] = Math.max(a.get(i, j), b.get(i, j));
-            }
-        }
-        return new ndarray(arr);
-    }
-    
-    public static ndarray maximum(double a, ndarray b){
-        int t_row = b.shape()[0];
-        int t_col = b.shape()[1];
-        
-        double[][] arr = new double[t_row][t_col];
-        for(int i = 0; i < t_row; i++){
-            for(int j = 0; j < t_col; j++){
-                arr[i][j] = Math.max(a, b.get(i, j));
-            }
-        }
-        return new ndarray(arr);
-    }
-    
-    public static ndarray maximum(ndarray a, double b){
-        return maximum(b, a);
-    }
-
-    public static ndarray power(ndarray a, double p) {
-        int r = a.shape()[0];
-        int c = a.shape()[1];
-        double[][] result = new double[r][c];
-        for (int i = 0; i < r; i++) {
-            for (int j = 0; j < c; j++) {
-                result[i][j] = Math.pow(a.get(i, j), p);
-            }
-        }
-        return new ndarray(result);
-    }
-
-    public static double sum(ndarray a) {
-        double total = 0;
-        int r = a.shape()[0];
-        int c = a.shape()[1];
-        for (int i = 0; i < r; i++) {
-            for (int j = 0; j < c; j++) {
-                total += a.get(i, j);
-            }
-        }
-        return total;
-    }
-
-    
-    public static ndarray zeros(int r, int c) {
-        return new ndarray(r, c); 
-    }
-
-    public static ndarray ones(int r, int c) {
-        ndarray arr=new ndarray(r, c);
-        for(int i=0;i<r;i++){
-            for(int j=0;j<c;j++){
-                arr.set(i,j,1.0);
-            }
-        }
-        return arr; 
-    }
-
-    
-    public static ndarray random(int r, int c) {
-        Random rand = new Random();
-        ndarray arr=new ndarray(r, c);
-        for(int i=0;i<r;i++){
-            for(int j=0;j<c;j++){
-                arr.set(i,j,rand.nextDouble());
-            }
-        }
-        return arr; 
-    }
-
-    // Random numbers from the normal distribution (mean 0, standard deviation 1).
-    public static ndarray randn(int r, int c) {
-        return randn(r, c, new Random());
-    }
-
-    // Pass new Random(seed) to get the same numbers every run.
-    public static ndarray randn(int r, int c, Random rand) {
-        ndarray arr = new ndarray(r, c);
-        for (int i = 0; i < r; i++) {
-            for (int j = 0; j < c; j++) {
-                arr.set(i, j, rand.nextGaussian());
-            }
-        }
-        return arr;
+        return result;
     }
 
     public static ndarray arange(double start, double end, double step) {
-        int length = (int) Math.ceil((end - start) / step);
-        double[][] arr = new double[1][length];
-        for(int i = 0; i < length; i++) {
-            arr[0][i] = start + i * step;
+        if (step == 0) throw new IllegalArgumentException("arange(): step cannot be 0");
+        int length = (int) Math.max(0, Math.ceil((end - start) / step));
+        double[] values = new double[length];
+        for (int i = 0; i < length; i++) {
+            values[i] = start + i * step;
         }
-        return new ndarray(arr);
+        return new ndarray(values, float64, new int[] {length});
     }
 
     public static ndarray arange(double end) {
         return arange(0, end, 1);
     }
 
+    // Whole numbers give an int64 array.
+    public static ndarray arange(long start, long end, long step) {
+        return arange((double) start, (double) end, (double) step).astype(int64);
+    }
+
+    public static ndarray arange(long end) {
+        return arange(0L, end, 1L);
+    }
+
     public static ndarray linspace(double start, double end, int num) {
-        double[][] arr = new double[1][num];
-        if(num == 1) {
-            arr[0][0] = start;
-        } else {
-            double step = (end - start) / (num - 1);
-            for(int i = 0; i < num; i++) {
-                arr[0][i] = start + i * step;
-            }
+        double[] values = new double[num];
+        for (int i = 0; i < num; i++) {
+            values[i] = num == 1 ? start : start + i * ((end - start) / (num - 1));
         }
-        return new ndarray(arr);
+        if (num > 1) values[num - 1] = end; // no rounding error at the end
+        return new ndarray(values, float64, new int[] {num});
     }
 
-    //------ADD------
-
-    public static ndarray add(ndarray a, ndarray b) {
-        int[] shapeA = a.shape();
-        checkSameShape("Add", a, b);
-        int t_row=shapeA[0];
-        int t_col=shapeA[1];
-
-        double[][] arr = new double[t_row][t_col];
-        double val;
-        for(int i=0;i<t_row;i++){
-            for(int j=0;j<t_col;j++){
-                
-                val=a.get(i,j)+b.get(i,j);  
-                arr[i][j]=val; 
-            }
+    // Uniform random numbers from 0 to 1.
+    public static ndarray random(int... shape) {
+        Random rand = new Random();
+        double[] values = new double[Shapes.size(shape)];
+        for (int i = 0; i < values.length; i++) {
+            values[i] = rand.nextDouble();
         }
-        ndarray res=new ndarray(arr);
-        return res;
+        return new ndarray(values, float64, shape);
     }
-    public static ndarray add(ndarray a, double b){
 
-        int t_row=a.shape()[0];
-        int t_col=a.shape()[1];
-
-        double[][] arr = new double[t_row][t_col];
-        double val;
-        for(int i=0;i<t_row;i++){
-            for(int j=0;j<t_col;j++){
-                val=a.get(i,j)+b;
-                arr[i][j]=val; 
-            }
+    // Random numbers from the normal distribution (mean 0, standard deviation 1).
+    // Pass new Random(seed) to get the same numbers every run.
+    public static ndarray randn(Random rand, int... shape) {
+        double[] values = new double[Shapes.size(shape)];
+        for (int i = 0; i < values.length; i++) {
+            values[i] = rand.nextGaussian();
         }
-        ndarray res=new ndarray(arr);
-        return res;
-    }
-    public static ndarray add(double b,ndarray a){
-        return add(a,b);
+        return new ndarray(values, float64, shape);
     }
 
-    // public static ndarray  add(double a ,double b){
-    // ??
-        
-    // }
+    //------------------Views---------------------
 
+    public static ndarray transpose(ndarray a) { return a.transpose(); }
+    public static ndarray reshape(ndarray a, int... shape) { return a.reshape(shape); }
+    public static ndarray broadcastTo(ndarray a, int... shape) { return a.broadcastTo(shape); }
 
+    //------------------Two arrays, with broadcasting---------------------
 
+    public static ndarray add(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.ADD, a, b); }
+    public static ndarray add(ndarray a, double b) { return Elementwise.binary(BinaryOp.ADD, a, b, false); }
+    public static ndarray add(ndarray a, long b) { return Elementwise.binary(BinaryOp.ADD, a, b, false); }
+    public static ndarray add(double a, ndarray b) { return Elementwise.binary(BinaryOp.ADD, b, a, true); }
+    public static ndarray add(long a, ndarray b) { return Elementwise.binary(BinaryOp.ADD, b, a, true); }
 
-    //------Multiply------
+    public static ndarray subtract(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.SUBTRACT, a, b); }
+    public static ndarray subtract(ndarray a, double b) { return Elementwise.binary(BinaryOp.SUBTRACT, a, b, false); }
+    public static ndarray subtract(ndarray a, long b) { return Elementwise.binary(BinaryOp.SUBTRACT, a, b, false); }
+    public static ndarray subtract(double a, ndarray b) { return Elementwise.binary(BinaryOp.SUBTRACT, b, a, true); }
+    public static ndarray subtract(long a, ndarray b) { return Elementwise.binary(BinaryOp.SUBTRACT, b, a, true); }
 
-    public static ndarray multiply(ndarray a, ndarray b) {
-        int[] shapeA = a.shape();
-        checkSameShape("Multiply", a, b);
-        int t_row=shapeA[0];
-        int t_col=shapeA[1];
+    public static ndarray multiply(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.MULTIPLY, a, b); }
+    public static ndarray multiply(ndarray a, double b) { return Elementwise.binary(BinaryOp.MULTIPLY, a, b, false); }
+    public static ndarray multiply(ndarray a, long b) { return Elementwise.binary(BinaryOp.MULTIPLY, a, b, false); }
+    public static ndarray multiply(double a, ndarray b) { return Elementwise.binary(BinaryOp.MULTIPLY, b, a, true); }
+    public static ndarray multiply(long a, ndarray b) { return Elementwise.binary(BinaryOp.MULTIPLY, b, a, true); }
 
-        double[][] arr = new double[t_row][t_col];
-        double val;
-        for(int i=0;i<t_row;i++){
-            for(int j=0;j<t_col;j++){
-                
-                val=a.get(i,j)*b.get(i,j);  
-                arr[i][j]=val; 
-            }
-        }
-        ndarray res=new ndarray(arr);
-        return res;
-    }
-    public static ndarray multiply(ndarray a, double b){
+    public static ndarray divide(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.DIVIDE, a, b); }
+    public static ndarray divide(ndarray a, double b) { return Elementwise.binary(BinaryOp.DIVIDE, a, b, false); }
+    public static ndarray divide(ndarray a, long b) { return Elementwise.binary(BinaryOp.DIVIDE, a, b, false); }
+    public static ndarray divide(double a, ndarray b) { return Elementwise.binary(BinaryOp.DIVIDE, b, a, true); }
+    public static ndarray divide(long a, ndarray b) { return Elementwise.binary(BinaryOp.DIVIDE, b, a, true); }
 
-        int t_row=a.shape()[0];
-        int t_col=a.shape()[1];
+    public static ndarray power(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.POWER, a, b); }
+    public static ndarray power(ndarray a, double b) { return Elementwise.binary(BinaryOp.POWER, a, b, false); }
+    public static ndarray power(ndarray a, long b) { return Elementwise.binary(BinaryOp.POWER, a, b, false); }
 
-        double[][] arr = new double[t_row][t_col];
-        double val;
-        for(int i=0;i<t_row;i++){
-            for(int j=0;j<t_col;j++){
-                val=a.get(i,j)*b;
-                arr[i][j]=val; 
-            }
-        }
-        ndarray res=new ndarray(arr);
-        return res;
-    }
-    public static ndarray multiply(double b,ndarray a){
-        return multiply(a,b);
-    }
+    public static ndarray maximum(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.MAXIMUM, a, b); }
+    public static ndarray maximum(ndarray a, double b) { return Elementwise.binary(BinaryOp.MAXIMUM, a, b, false); }
+    public static ndarray maximum(ndarray a, long b) { return Elementwise.binary(BinaryOp.MAXIMUM, a, b, false); }
+    public static ndarray maximum(double a, ndarray b) { return maximum(b, a); }
+    public static ndarray maximum(long a, ndarray b) { return maximum(b, a); }
 
-    //------Subtract------
+    public static ndarray minimum(ndarray a, ndarray b) { return Elementwise.binary(BinaryOp.MINIMUM, a, b); }
+    public static ndarray minimum(ndarray a, double b) { return Elementwise.binary(BinaryOp.MINIMUM, a, b, false); }
+    public static ndarray minimum(ndarray a, long b) { return Elementwise.binary(BinaryOp.MINIMUM, a, b, false); }
 
-    public static ndarray subtract(ndarray a, ndarray b) {
-        checkSameShape("Subtract", a, b);
-        int[] shapeA = a.shape();
-        int t_row=shapeA[0];
-        int t_col=shapeA[1];
+    //------------------One array---------------------
 
-        double[][] arr = new double[t_row][t_col];
-        double val;
-        for(int i=0;i<t_row;i++){
-            for(int j=0;j<t_col;j++){
-                val=a.get(i,j)-b.get(i,j);  
-                arr[i][j]=val; 
-            }
-        }
-        ndarray res=new ndarray(arr);
-        return res;
-    }
-    public static ndarray subtract(ndarray a, double b){
-        int t_row=a.shape()[0];
-        int t_col=a.shape()[1];
+    public static ndarray exp(ndarray a) { return Elementwise.unary(a, Math::exp); }
+    public static ndarray log(ndarray a) { return Elementwise.unary(a, Math::log); }
+    public static ndarray sqrt(ndarray a) { return Elementwise.unary(a, Math::sqrt); }
+    public static ndarray sin(ndarray a) { return Elementwise.unary(a, Math::sin); }
+    public static ndarray cos(ndarray a) { return Elementwise.unary(a, Math::cos); }
+    public static ndarray tanh(ndarray a) { return Elementwise.unary(a, Math::tanh); }
+    public static ndarray abs(ndarray a) { return Elementwise.unary(a, Math::abs, Math::abs); }
+    public static ndarray negative(ndarray a) { return Elementwise.unary(a, x -> -x, x -> -x); }
 
-        double[][] arr = new double[t_row][t_col];
-        double val;
-        for(int i=0;i<t_row;i++){
-            for(int j=0;j<t_col;j++){
-                val=a.get(i,j)-b;
-                arr[i][j]=val; 
-            }
-        }
-        ndarray res=new ndarray(arr);
-        return res;
-    }
-    public static ndarray subtract(double b,ndarray a){
-        int t_row=a.shape()[0];
-        int t_col=a.shape()[1];
-
-        double[][] arr = new double[t_row][t_col];
-        double val;
-        for(int i=0;i<t_row;i++){
-            for(int j=0;j<t_col;j++){
-                val=b-a.get(i,j);
-                arr[i][j]=val; 
-            }
-        }
-        ndarray res=new ndarray(arr);
-        return res;
-    }
-
-    //------Divide------
-
-    public static ndarray divide(ndarray a, ndarray b) {
-        checkSameShape("Divide", a, b);
-        int[] shapeA = a.shape();
-        int t_row=shapeA[0];
-        int t_col=shapeA[1];
-
-        double[][] arr = new double[t_row][t_col];
-        double val;
-        for(int i=0;i<t_row;i++){
-            for(int j=0;j<t_col;j++){
-                val=a.get(i,j)/b.get(i,j);  
-                arr[i][j]=val; 
-            }
-        }
-        ndarray res=new ndarray(arr);
-        return res;
-    }
-    public static ndarray divide(ndarray a, double b){
-        int t_row=a.shape()[0];
-        int t_col=a.shape()[1];
-
-        double[][] arr = new double[t_row][t_col];
-        double val;
-        for(int i=0;i<t_row;i++){
-            for(int j=0;j<t_col;j++){
-                val=a.get(i,j)/b;
-                arr[i][j]=val; 
-            }
-        }
-        ndarray res=new ndarray(arr);
-        return res;
-    }
-    public static ndarray divide(double b,ndarray a){
-        int t_row=a.shape()[0];
-        int t_col=a.shape()[1];
-
-        double[][] arr = new double[t_row][t_col];
-        double val;
-        for(int i=0;i<t_row;i++){
-            for(int j=0;j<t_col;j++){
-                val=b/a.get(i,j);
-                arr[i][j]=val; 
-            }
-        }
-        ndarray res=new ndarray(arr);
-        return res;
-    }
+    // 1 where the value is above the threshold, 0 everywhere else.
     public static ndarray mask(ndarray a, double threshold) {
-        int r = a.shape()[0];
-        int c = a.shape()[1];
-        double[][] result = new double[r][c];
-        
-        for (int i = 0; i < r; i++) {
-            for (int j = 0; j < c; j++) {
-                result[i][j] = (a.get(i, j) > threshold) ? 1.0 : 0.0;
+        DoubleUnaryOperator above = x -> x > threshold ? 1.0 : 0.0;
+        return Elementwise.unary(a, above);
+    }
+
+    // Softmax along the last axis, so every row of a batch becomes its own set of probabilities.
+    public static ndarray softmax(ndarray a) {
+        return softmax(a, -1);
+    }
+
+    // The values along the axis sum to 1.
+    public static ndarray softmax(ndarray a, int axis) {
+        // Put the axis last, so that every row can be calculated on its own.
+        ndarray x = a.astype(a.dtype().toFloat()).swapaxes(axis, -1);
+        int length = Loops.rowLength(x.shape);
+        int step = Loops.rowStep(x);
+        Loops.forEachRow(x.shape, p -> {
+            // exp(1000) is infinity. Subtracting the max makes the largest exponent 0,
+            // and does not change the answer because the factor exp(-max) cancels out.
+            double max = Double.NEGATIVE_INFINITY;
+            for (int i = 0; i < length; i++) {
+                max = Math.max(max, x.readDouble(p[0] + i * step));
             }
+            double[] exps = new double[length];
+            double sum = 0;
+            for (int i = 0; i < length; i++) {
+                exps[i] = Math.exp(x.readDouble(p[0] + i * step) - max);
+                sum += exps[i];
+            }
+            for (int i = 0; i < length; i++) {
+                x.writeDouble(p[0] + i * step, exps[i] / sum);
+            }
+        }, x);
+        return x.swapaxes(axis, -1);
+    }
+
+    //------------------Whole-array results---------------------
+
+    public static ndarray sum(ndarray a) {
+        if (a.dtype().isFloat()) {
+            double total = 0;
+            for (double value : a.toDoubleArray()) total += value;
+            return full(new int[0], total, a.dtype());
         }
-        return new ndarray(result);
+        long total = 0;
+        for (long value : (long[]) a.astype(int64).data) total += value;
+        return full(new int[0], total);
+    }
+
+    public static ndarray mean(ndarray a) {
+        return sum(a).divide(a.size());
+    }
+
+    public static ndarray max(ndarray a) {
+        return a.flatten().get("" + argmax(a).itemLong()).copy();
+    }
+
+    public static ndarray min(ndarray a) {
+        return negative(max(negative(a)));
+    }
+
+    // The position of the largest value, counted as if the array was flat.
+    public static ndarray argmax(ndarray a) {
+        if (a.size() == 0) {
+            throw new InvalidShapeException("attempt to get argmax of an empty sequence");
+        }
+        ndarray flat = a.flatten();
+        int best = 0;
+        for (int i = 1; i < flat.size(); i++) {
+            if (flat.readDouble(i) > flat.readDouble(best)) best = i;
+        }
+        return full(new int[0], (long) best);
     }
 
     //------------------Matrix Multiplication---------------------
+
     public static ndarray matmul(ndarray a, ndarray b) {
-
-        int[] shapeA = a.shape();
-        int[] shapeB = b.shape();
-
-        int rowsA = shapeA[0];
-        int colsA = shapeA[1];
-        int rowsB = shapeB[0];
-        int colsB = shapeB[1];
-
-        if (colsA != rowsB) {
-            throw new DimensionMismatchException(
-                "Matmul(): cannot multiply " +
-                rowsA + "x" + colsA +
-                " by " +
-                rowsB + "x" + colsB
-            );
-        }
-
-        double[] dataA = a.flattenedData();
-        double[] dataB = b.flattenedData();
-        double[] result = new double[rowsA * colsB];
-
-        // Parallel over rows of A
-        java.util.stream.IntStream.range(0, rowsA)
-            .parallel()
-            .forEach(i -> {
-                for (int k = 0; k < colsA; k++) {           
-                    double valA = dataA[i * colsA + k];     
-                    int rowOffsetB = k * colsB; 
-                    int rowOffsetResult = i * colsB;                
-
-                    for (int j = 0; j < colsB; j++) { 
-                        result[rowOffsetResult + j] += 
-                            valA * dataB[rowOffsetB + j]; 
-                    } 
-                }  
-            });  
-
-       
-        double[][] result2D = new double[rowsA][colsB];
-
-        for (int i = 0; i < rowsA; i++) { 
-            for (int j = 0; j < colsB; j++) { 
-                result2D[i][j] = result[i * colsB + j]; 
-            }
-        }
-
-        return new ndarray(result2D);
+        return Matmul.matmul(a, b);
     }
 
     public static ndarray dot(ndarray a, ndarray b) {
-        return matmul(a, b); //same
+        if (a.ndim() == 0 || b.ndim() == 0) return multiply(a, b);
+        if (b.ndim() > 2) {
+            // NumPy's dot and matmul are only different from here on, and NumPy itself recommends matmul.
+            throw new DimensionMismatchException("dot(): the second array can have at most 2 dimensions, use matmul");
+        }
+        return matmul(a, b);
     }
 
     //-------------Saving and Loading------------
     public static void save(ndarray arr, String filename) throws IOException {
         if (!filename.endsWith(".njz")) filename += ".njz";
+        if (arr.ndim() != 2) throw new InvalidShapeException("save(): only 2-dimensional arrays can be saved for now");
 
         try (DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(new FileOutputStream(filename)))) {
-            int[] shape = arr.shape();
-            dos.writeInt(shape[0]); 
-            dos.writeInt(shape[1]); 
-
-            for (int i = 0; i < shape[0]; i++) {
-                for (int j = 0; j < shape[1]; j++) {
-                    dos.writeDouble(arr.get(i, j));
-                }
+            dos.writeInt(arr.shape[0]);
+            dos.writeInt(arr.shape[1]);
+            for (double value : arr.toDoubleArray()) {
+                dos.writeDouble(value);
             }
         }
     }
 
     public static ndarray load(String filename) throws IOException {
         try (DataInputStream dis = new DataInputStream(new BufferedInputStream(new FileInputStream(filename)))) {
-            int rows = dis.readInt();
-            int cols = dis.readInt();
-
-            double[][] data = new double[rows][cols];
-            for (int i = 0; i < rows; i++) {
-                for (int j = 0; j < cols; j++) {
-                    data[i][j] = dis.readDouble();
-                }
+            ndarray result = zeros(dis.readInt(), dis.readInt());
+            double[] values = (double[]) result.data;
+            for (int i = 0; i < values.length; i++) {
+                values[i] = dis.readDouble();
             }
-            return new ndarray(data);
+            return result;
         }
     }
+
     public static ndarray loadCSV(String path, boolean hasHeader) throws IOException {
-        java.util.List<double[]> rowsList = new java.util.ArrayList<>();
-        
+        java.util.List<double[]> rows = new java.util.ArrayList<>();
         try (BufferedReader br = new BufferedReader(new FileReader(path))) {
-            if (hasHeader) br.readLine(); 
-            
+            if (hasHeader) br.readLine();
             String line;
             while ((line = br.readLine()) != null) {
-                String[] values = line.split(",");
-                double[] row = new double[values.length];
-                for (int i = 0; i < values.length; i++) {
-                    row[i] = Double.parseDouble(values[i]);
-                }
-                rowsList.add(row);
+                rows.add(Arrays.stream(line.split(",")).mapToDouble(Double::parseDouble).toArray());
             }
         }
-
-        double[][] data = new double[rowsList.size()][];
-        for (int i = 0; i < rowsList.size(); i++) {
-            data[i] = rowsList.get(i);
-        }
-        return new ndarray(data);
+        return array(rows.toArray(new double[0][]));
+    }
 }
-
-
-
-}
-
-

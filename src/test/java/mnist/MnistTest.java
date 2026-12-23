@@ -43,7 +43,7 @@ class MnistTest {
         ndarray targets = test.targets(test.indexes(), 0, 2);
         assertEquals(1.0, targets.get(0, 7));
         assertEquals(1.0, targets.get(1, 4));
-        assertEquals(2.0, targets.sum());
+        assertEquals(2.0, targets.sum().item());
     }
 
     @Test
