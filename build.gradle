@@ -1,0 +1,56 @@
+plugins {
+    id 'java-library'
+}
+
+group = 'numja'
+version = '2.0'
+
+repositories {
+    mavenCentral()
+}
+
+// The examples live outside the library, so the library never depends on them.
+sourceSets {
+    examples {
+        java.srcDirs = ['examples']
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+dependencies {
+    // JUnit is the only dependency, and only the tests use it.
+    testImplementation platform('org.junit:junit-bom:5.10.1')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // Tests can also check the MNIST example code.
+    testImplementation sourceSets.examples.output
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+    options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+    }
+}
+
+// ./gradlew trainMnist | evaluateMnist | exportWeights
+def exampleTasks = [
+    trainMnist   : ['mnist.TrainMnist', 'Trains CoreJa on the 60,000 MNIST training images.'],
+    evaluateMnist: ['mnist.EvaluateMnist', 'Measures accuracy on the 10,000 MNIST test images.'],
+    exportWeights: ['mnist.ExportWeights', 'Writes the trained weights to weights.json.']
+]
+exampleTasks.each { taskName, info ->
+    tasks.register(taskName, JavaExec) {
+        group = 'examples'
+        description = info[1]
+        mainClass = info[0]
+        classpath = sourceSets.examples.runtimeClasspath
+    }
+}

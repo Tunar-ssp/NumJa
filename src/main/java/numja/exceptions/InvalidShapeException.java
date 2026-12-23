@@ -1,4 +1,4 @@
-package NumJa.exceptions;
+package numja.exceptions;
 
 public class InvalidShapeException extends NumJaException {
     public InvalidShapeException(String message) {

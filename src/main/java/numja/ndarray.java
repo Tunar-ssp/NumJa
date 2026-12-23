@@ -1,5 +1,5 @@
-package NumJa;
-import NumJa.exceptions.*;
+package numja;
+import numja.exceptions.*;
 
 public class ndarray{
     private int rows;
@@ -14,43 +14,40 @@ public class ndarray{
 
     ndarray(double[][] data) {
         this.rows = data.length;
-        this.columns = data[0].length;
+        this.columns = data.length == 0 ? 0 : data[0].length;
         this.data = data;
     }
 
 
+    // Turns one part of a slice into {start, end}. "1:3" -> {1,3},  ":" -> {0,maxSize},  "3" -> {3,4}
     private int[] parsePart(String part, int maxSize){
-        if(part.equals(":")){
-            return new int[]{0,maxSize};
+        String[] nums = part.split(":", -1);
+
+        if (nums.length > 2) {
+            throw new InvalidSliceException("Slice \"" + part + "\": steps are not supported yet");
+        }
+        if (nums.length == 1) {
+            int index = parseIndex(part, part);
+            return new int[] {index, index + 1};
         }
 
+        int start = nums[0].isEmpty() ? 0 : parseIndex(nums[0], part);
+        int end = nums[1].isEmpty() ? maxSize : parseIndex(nums[1], part);
+        // Like NumPy, "2:1" is an empty slice and not an error.
+        return new int[] {start, Math.max(start, end)};
+    }
 
-        if(part.contains(":")){
-            String[] nums=part.split(":", -1);
-
-            int start,end;
-
-            if(nums[0].isEmpty()){
-                start=0;
-            }else{
-                start=Integer.parseInt(nums[0]);
-            }
-
-            if(nums[1].isEmpty()){
-                end=maxSize;
-            }else{
-                end=Integer.parseInt(nums[1]);
-            }
-            return new int[]{start,end};
+    private int parseIndex(String text, String part) {
+        int index;
+        try {
+            index = Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            throw new InvalidSliceException("Slice \"" + part + "\": \"" + text + "\" is not a whole number");
         }
-
-        //if there is no ":"
-        // just one number like "3"
-        // we would return {3,4}   (like [3,4))
-
-        int index= Integer.parseInt(part);
-
-        return new int[] {index,index+1};
+        if (index < 0) {
+            throw new InvalidSliceException("Slice \"" + part + "\": negative indexes are not supported yet");
+        }
+        return index;
     }
 
 
@@ -130,14 +127,14 @@ public class ndarray{
             throw new OutOfBoundsException("Slice out of bounds: rows [" + rowStart + ":" + rowEnd + "] cols [" + colStart + ":" + colEnd + "] for shape " + rows + "x" + columns);
         }
         
-        double[][] result = new double[rowEnd - rowStart][colEnd - colStart];
+        ndarray result = new ndarray(rowEnd - rowStart, colEnd - colStart);
         
         for(int i = rowStart; i < rowEnd; i++){
             for(int j = colStart; j < colEnd; j++){
-                result[i - rowStart][j - colStart] = data[i][j];
+                result.data[i - rowStart][j - colStart] = data[i][j];
             }
         }
-        return new ndarray(result);
+        return result;
     }
     public void set(int i, int j, double val) {
         if (i < 0 || i >= rows || j < 0 || j >= columns) {

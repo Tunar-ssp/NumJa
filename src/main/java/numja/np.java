@@ -1,19 +1,73 @@
-package NumJa;
+package numja;
 import java.util.Random;
 import java.io.*;
-import NumJa.exceptions.*;
+import numja.exceptions.*;
 public class np {
 
     public static ndarray array(double[][] data) {
-        return new ndarray(data);
+        // Copy the input like NumPy does, so changing data later cannot change the array.
+        int columns = data.length == 0 ? 0 : data[0].length;
+        double[][] copy = new double[data.length][];
+        for (int i = 0; i < data.length; i++) {
+            if (data[i].length != columns) {
+                throw new InvalidShapeException("array(): all rows must have the same length, but row 0 has "
+                    + columns + " values and row " + i + " has " + data[i].length);
+            }
+            copy[i] = data[i].clone();
+        }
+        return new ndarray(copy);
     }
 
+    // Every element-by-element operation on two arrays needs equal shapes.
+    private static void checkSameShape(String operation, ndarray a, ndarray b) {
+        int[] shapeA = a.shape();
+        int[] shapeB = b.shape();
+        if (shapeA[0] != shapeB[0] || shapeA[1] != shapeB[1]) {
+            throw new InvalidShapeException(operation + ": shapes " + shapeA[0] + "x" + shapeA[1]
+                + " and " + shapeB[0] + "x" + shapeB[1] + " must match");
+        }
+    }
 
+    // Softmax of each row, so every row of a batch becomes its own set of probabilities.
     public static ndarray softmax(ndarray a) {
-        ndarray expA = exp(a);
-        double sum = expA.sum();
-        return multiply(expA, 1.0 / sum);
+        return softmax(a, 1);
     }
+
+    // axis 1 (or -1): each row sums to 1.   axis 0 (or -2): each column sums to 1.
+    public static ndarray softmax(ndarray a, int axis) {
+        if (axis < -2 || axis > 1) {
+            throw new OutOfBoundsException("softmax(): axis " + axis + " is out of bounds for a 2-dimensional array");
+        }
+        if (axis == 0 || axis == -2) {
+            return softmaxRows(a.transpose()).transpose();
+        }
+        return softmaxRows(a);
+    }
+
+    private static ndarray softmaxRows(ndarray a) {
+        int r = a.shape()[0];
+        int c = a.shape()[1];
+        double[][] result = new double[r][c];
+
+        for (int i = 0; i < r; i++) {
+            // exp(1000) is infinity. Subtracting the max makes the largest exponent 0,
+            // and does not change the answer because the factor exp(-max) cancels out.
+            double max = Double.NEGATIVE_INFINITY;
+            for (int j = 0; j < c; j++) {
+                max = Math.max(max, a.get(i, j));
+            }
+            double sum = 0;
+            for (int j = 0; j < c; j++) {
+                result[i][j] = Math.exp(a.get(i, j) - max);
+                sum += result[i][j];
+            }
+            for (int j = 0; j < c; j++) {
+                result[i][j] /= sum;
+            }
+        }
+        return new ndarray(result);
+    }
+
     public static int argmax(ndarray a) {
         int r = a.shape()[0];
         int c = a.shape()[1];
@@ -50,21 +104,17 @@ public class np {
         int r = a.shape()[0];
         int c = a.shape()[1];
         double[][] result = new double[r][c];
-        double epsilon = 1e-10;
-        
+
         for (int i = 0; i < r; i++) {
             for (int j = 0; j < c; j++) {
-                result[i][j] = Math.log(a.get(i, j) + epsilon);
+                result[i][j] = Math.log(a.get(i, j));
             }
         }
         return new ndarray(result);
     }
     public static ndarray maximum(ndarray a, ndarray b){
         int[] shapeA = a.shape();
-        int[] shapeB = b.shape();
-        if (shapeA[0] != shapeB[0] || shapeA[1] != shapeB[1]) {
-            throw new InvalidShapeException("Maximum: shapes " + shapeA[0] + "x" + shapeA[1] + " and " + shapeB[0] + "x" + shapeB[1] + " must match");
-        }
+        checkSameShape("Maximum", a, b);
         int t_row = shapeA[0];
         int t_col = shapeA[1];
         
@@ -145,6 +195,22 @@ public class np {
         return arr; 
     }
 
+    // Random numbers from the normal distribution (mean 0, standard deviation 1).
+    public static ndarray randn(int r, int c) {
+        return randn(r, c, new Random());
+    }
+
+    // Pass new Random(seed) to get the same numbers every run.
+    public static ndarray randn(int r, int c, Random rand) {
+        ndarray arr = new ndarray(r, c);
+        for (int i = 0; i < r; i++) {
+            for (int j = 0; j < c; j++) {
+                arr.set(i, j, rand.nextGaussian());
+            }
+        }
+        return arr;
+    }
+
     public static ndarray arange(double start, double end, double step) {
         int length = (int) Math.ceil((end - start) / step);
         double[][] arr = new double[1][length];
@@ -175,10 +241,7 @@ public class np {
 
     public static ndarray add(ndarray a, ndarray b) {
         int[] shapeA = a.shape();
-        int[] shapeB = b.shape();
-        if (shapeA[0] != shapeB[0] || shapeA[1] != shapeB[1]) {
-            throw new InvalidShapeException("Add: shapes " + shapeA[0] + "x" + shapeA[1] + " and " + shapeB[0] + "x" + shapeB[1] + " must match");
-        }
+        checkSameShape("Add", a, b);
         int t_row=shapeA[0];
         int t_col=shapeA[1];
 
@@ -226,10 +289,7 @@ public class np {
 
     public static ndarray multiply(ndarray a, ndarray b) {
         int[] shapeA = a.shape();
-        int[] shapeB = b.shape();
-        if (shapeA[0] != shapeB[0] || shapeA[1] != shapeB[1]) {
-            throw new InvalidShapeException("Multiply: shapes " + shapeA[0] + "x" + shapeA[1] + " and " + shapeB[0] + "x" + shapeB[1] + " must match");
-        }
+        checkSameShape("Multiply", a, b);
         int t_row=shapeA[0];
         int t_col=shapeA[1];
 
@@ -268,8 +328,8 @@ public class np {
     //------Subtract------
 
     public static ndarray subtract(ndarray a, ndarray b) {
+        checkSameShape("Subtract", a, b);
         int[] shapeA = a.shape();
-        int[] shapeB = b.shape();
         int t_row=shapeA[0];
         int t_col=shapeA[1];
 
@@ -318,8 +378,8 @@ public class np {
     //------Divide------
 
     public static ndarray divide(ndarray a, ndarray b) {
+        checkSameShape("Divide", a, b);
         int[] shapeA = a.shape();
-        int[] shapeB = b.shape();
         int t_row=shapeA[0];
         int t_col=shapeA[1];
 

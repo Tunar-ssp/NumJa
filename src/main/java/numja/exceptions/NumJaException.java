@@ -1,4 +1,4 @@
-package NumJa.exceptions;
+package numja.exceptions;
 
 public class NumJaException extends RuntimeException {
     public NumJaException(String message) {

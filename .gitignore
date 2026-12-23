@@ -1,15 +1,16 @@
+# Build output
 *.class
-*.txt
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
+.gradle/
+build/
 
-test/
-test
+*.txt
 
-
-
-#Saved NumJa file extention 
+# Saved weights
 *.njz
-Model/
+/Model/
+/weights.json
 
-data/
-test.py
+# MNIST files
+/data/

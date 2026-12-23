@@ -1,4 +1,4 @@
-package NumJa.exceptions;
+package numja.exceptions;
 
 public class ReshapeException extends NumJaException {
     public ReshapeException(String message) {
