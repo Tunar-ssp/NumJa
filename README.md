@@ -6,7 +6,7 @@ It uses only the Java standard library. JUnit is there just for the tests.
 
 <img src="docs/images/demo.gif" alt="Drawing digits on the demo page while the network predicts them">
 
-This page is in [`docs/`](docs). The network is trained in Java, saved as `.npy`, and the browser loads the same files. You see the drawing, the 28x28 input, the 256 hidden neurons and the answer.
+**[Try it here](https://tunar-ssp.github.io/NumJaMl/)** and draw a digit yourself. The network is trained in Java, saved as `.npy`, and the browser loads the same files. You see the drawing, the 28x28 input, the 256 hidden neurons and the answer.
 
 ## Same thing in NumPy and NumJa
 

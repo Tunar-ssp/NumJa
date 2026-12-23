@@ -65,6 +65,7 @@ const draw = document.getElementById('draw');
 const ctx = draw.getContext('2d', { willReadFrequently: true });
 const note = document.getElementById('note');
 const SIZE = draw.width;
+const INK = 40; //some browsers add small noise to the canvas (privacy), so darker pixels are ignored
 let W1, b1, W2, b2;
 
 document.getElementById('output').innerHTML = Array.from({ length: 10 }, (_, i) =>
@@ -109,7 +110,7 @@ function toMnist() {
     for (let y = 0; y < SIZE; y++) {
         for (let x = 0; x < SIZE; x++) {
             const v = pixels[(y * SIZE + x) * 4];
-            if (v === 0) continue;
+            if (v < INK) continue;
             left = Math.min(left, x); right = Math.max(right, x);
             top = Math.min(top, y); bottom = Math.max(bottom, y);
             sum += v; sumX += v * x; sumY += v * y;
@@ -121,10 +122,12 @@ function toMnist() {
     const input = new Float32Array(784);
     for (let y = top; y <= bottom; y++) {
         for (let x = left; x <= right; x++) {
+            const v = pixels[(y * SIZE + x) * 4];
+            if (v < INK) continue;
             const col = Math.floor((x - sumX / sum) * scale + 14);
             const row = Math.floor((y - sumY / sum) * scale + 14);
             if (col < 0 || col > 27 || row < 0 || row > 27) continue;
-            input[row * 28 + col] += pixels[(y * SIZE + x) * 4] / 255 * scale * scale;
+            input[row * 28 + col] += v / 255 * scale * scale;
         }
     }
     return input.map(v => Math.min(1, v));
